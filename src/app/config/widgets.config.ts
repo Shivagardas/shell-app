@@ -12,7 +12,7 @@ export const WIDGET_CONFIGS: WidgetConfig[] = [
   {
     id: 'architecture-guide',
     title: 'How this application shell works',
-    description: 'A practical map of runtime configuration, rendering, and team ownership.',
+    description: 'How one API-defined page combines multiple Webpack, iframe, Power BI, HTML, and native applications.',
     type: 'native',
     view: 'architecture',
     height: 560,

@@ -36,10 +36,10 @@
       <section class="architecture-intro">
         <div>
           <span class="guide-label">PROJECT PURPOSE</span>
-          <h3>One shell, many independently delivered experiences</h3>
+          <h3>One home page, many dynamically rendered applications</h3>
           <p>
-            Nexus owns navigation, page layout, security boundaries, and runtime loading.
-            Feature teams own their components and deploy them on their own schedule.
+            A layout API can place any number and combination of Webpack remotes, iframes,
+            Power BI reports, HTML blocks, and native components on the same page.
           </p>
         </div>
         <div class="ownership">
@@ -54,22 +54,22 @@
       <section class="runtime-flow">
         <div class="flow-step">
           <span>01</span>
-          <div><strong>Resolve the page</strong><p>The URL supplies a menu ID. The shell joins that menu to a layout and its ordered widget IDs.</p></div>
+          <div><strong>Resolve all applications</strong><p>The URL supplies a menu ID. Its layout returns an ordered list of every application to show on that page.</p></div>
         </div>
         <div class="flow-step">
           <span>02</span>
-          <div><strong>Select a renderer</strong><p>Each widget type maps to a dedicated renderer for MFE, iframe, Power BI, HTML, or native content.</p></div>
+          <div><strong>Select each renderer</strong><p>Every list item independently selects MFE, iframe, Power BI, HTML, or native rendering. Types can repeat.</p></div>
         </div>
         <div class="flow-step">
           <span>03</span>
-          <div><strong>Load at runtime</strong><p>Webpack remotes are fetched from their registered URL, initialized once, and receive API-defined inputs.</p></div>
+          <div><strong>Compose the page</strong><p>The shell loads every configured application, passes its inputs, and places it into the responsive layout.</p></div>
         </div>
       </section>
 
       <section class="renderer-reference">
         <div class="renderer-heading">
-          <div><span class="guide-label">RENDERER REFERENCE</span><h3>Choose the boundary that matches the content</h3></div>
-          <code>WidgetConfig.type</code>
+          <div><span class="guide-label">MULTI-APPLICATION LAYOUT</span><h3>Mix renderer types freely on the same home page</h3></div>
+          <code>layout.widgetIds[]</code>
         </div>
         <div class="renderer-grid">
           <article><lucide-icon name="blocks" [size]="18" /><strong>Webpack MFE</strong><p>Angular components or modules with shared dependencies and typed inputs.</p><small>Best for integrated product features</small></article>
@@ -80,10 +80,10 @@
       </section>
 
       <section class="developer-path">
-        <strong>New developer path</strong>
-        <span><code>projects/enterprise-mfe</code> exposes working examples</span>
-        <span><code>/menu/admin</code> previews and registers configuration</span>
-        <span><code>npm run verify</code> protects every deployment</span>
+        <strong>Home layout example</strong>
+        <span><code>sales-mfe</code> → Webpack component</span>
+        <span><code>partner-portal</code> → iframe application</span>
+        <span><code>executive-kpis</code> → Power BI report</span>
       </section>
     </div>
   }
