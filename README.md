@@ -94,6 +94,9 @@ Useful commands:
 | `npm run build` | Build both Angular applications |
 | `npm run build:pages` | Build and package the GitHub Pages demo |
 | `npm test -- --watch=false --browsers=ChromeHeadless` | Run shell tests once |
+| `npm run e2e` | Run the Playwright browser suite |
+| `npm run e2e:ui` | Open Playwright's interactive test runner |
+| `npm run verify` | Run unit tests, E2E tests, and the Pages build |
 
 ## Add your own MFE
 
@@ -407,9 +410,14 @@ projects/enterprise-mfe/
 ## Verification
 
 ```bash
-npm run build
-npm test -- --watch=false --browsers=ChromeHeadless
+npm run verify
 ```
+
+The GitHub Pages workflow runs unit tests and the complete Playwright suite
+before building or deploying. Failed E2E runs upload a Playwright report as a
+workflow artifact. The suite covers shell navigation, every Component Lab
+renderer, visible MFE placement, iframe and Power BI states, and admin menu and
+widget CRUD.
 
 ## Current demo limitations
 

@@ -17,7 +17,10 @@ export class IframeWidgetComponent {
   @Input({ required: true })
   set config(config: IframeWidgetConfig) {
     this.configValue = config;
-    this.safeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(config.url);
+    const url = /^(https?:)?\/\//.test(config.url)
+      ? config.url
+      : new URL(config.url, document.baseURI).toString();
+    this.safeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(url);
   }
 
   get config(): IframeWidgetConfig | undefined {
