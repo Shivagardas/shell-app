@@ -3,9 +3,38 @@
 Configuration-driven Angular shell for hosting native widgets, Webpack Module
 Federation applications, sandboxed iframes, and Power BI reports.
 
+## Why this architecture
+
+This project demonstrates a reusable application shell for organizations that
+have multiple product teams, applications, and release schedules. A feature
+team deploys an Angular micro-frontend independently and exposes a module or
+component. The shell discovers it from API configuration and renders it without
+adding a feature-specific import or route.
+
+The same shell can therefore compose:
+
+- Angular components and NgModules exposed through Webpack Module Federation
+- Independently hosted applications isolated in sandboxed iframes
+- Power BI reports using an API-issued embed configuration
+- Trusted informational HTML returned by a content API
+- Native shell widgets for experiences owned by the platform team
+
+After the shell and configuration contract are established, onboarding another
+compatible MFE is primarily a registration task rather than a shell release.
+
+```mermaid
+flowchart LR
+  Team["Feature team"] -->|deploys| Remote["MFE remoteEntry.js"]
+  Admin["Admin registry"] -->|persists| API["Menu + Layout + Widget APIs"]
+  API --> Shell["Nexus shell"]
+  Remote -->|runtime module| Shell
+  Shell --> Page["Composed client page"]
+```
+
 ## Live demo
 
-[Open the GitHub Pages demo](https://shivagardas.github.io/shell-app/)
+[Open the application](https://shivagardas.github.io/shell-app/) or go directly
+to the [MFE admin registry](https://shivagardas.github.io/shell-app/menu/admin).
 
 The **Component lab** section demonstrates reusable modules across common
 enterprise domains:
@@ -22,6 +51,20 @@ enterprise domains:
 
 The shell automatically loads Webpack remotes when they are available and uses
 the configured local demo view as an offline fallback.
+
+## Five-minute walkthrough
+
+1. Run `npm install` and `npm start`.
+2. Open `http://localhost:4200/menu/admin`.
+3. Choose **Dynamic table**, **Filter form**, or **Content catalog**.
+4. Keep the included `enterpriseUi` remote values and edit the JSON inputs.
+5. Select **Validate & preview** to load the real remote export.
+6. Choose a destination and select **Publish to page**.
+7. The shell updates its configuration and opens the page with the new widget.
+
+This demo writes to the in-memory configuration store. Refreshing the browser
+restores the repository defaults. In production, the publish action would call
+the organization's widget and layout APIs.
 
 ## Run locally
 
@@ -40,6 +83,119 @@ enterprise-mfe  http://localhost:4201
 
 All menu, layout, widget, iframe, and Power BI placeholder data is included in
 the repository; no backend is required for the demo.
+
+Useful commands:
+
+| Command | Purpose |
+| --- | --- |
+| `npm start` | Run the shell and included MFE together |
+| `npm run start:shell` | Run only the shell on port 4200 |
+| `npm run start:mfe` | Run only the example remote on port 4201 |
+| `npm run build` | Build both Angular applications |
+| `npm run build:pages` | Build and package the GitHub Pages demo |
+| `npm test -- --watch=false --browsers=ChromeHeadless` | Run shell tests once |
+
+## Add your own MFE
+
+### 1. Expose the Angular module
+
+Add the module to the remote application's Module Federation configuration:
+
+```js
+const {
+  shareAll,
+  withModuleFederationPlugin,
+} = require('@angular-architects/module-federation/webpack');
+
+module.exports = withModuleFederationPlugin({
+  name: 'orders',
+  filename: 'remoteEntry.js',
+  exposes: {
+    './OrdersModule': './src/app/orders/orders.module.ts',
+  },
+  shared: {
+    ...shareAll({
+      singleton: true,
+      strictVersion: true,
+      requiredVersion: 'auto',
+    }),
+  },
+});
+```
+
+Export every component that the shell may select dynamically:
+
+```ts
+@NgModule({
+  imports: [OrdersTableComponent, OrderSearchComponent],
+  exports: [OrdersTableComponent, OrderSearchComponent],
+})
+export class OrdersModule {}
+
+export { OrdersTableComponent } from './orders-table.component';
+export { OrderSearchComponent } from './order-search.component';
+```
+
+Components can be standalone or exported by an NgModule. Public inputs form the
+runtime contract, so prefer typed, domain-neutral inputs such as `columns`,
+`rows`, `filters`, `currency`, or `collectionId`.
+
+### 2. Deploy the remote
+
+Deploy the MFE and make `remoteEntry.js` and its lazy chunks reachable from the
+shell origin. Configure CORS, HTTPS, cache headers, and a stable versioned URL
+according to the hosting platform.
+
+### 3. Register a widget
+
+Create the widget through `/menu/admin` or return the same shape from
+`GET /Widgets`:
+
+```json
+{
+  "id": "orders-table",
+  "title": "Order management",
+  "description": "Operational order search and review.",
+  "type": "mfe",
+  "remoteEntry": "https://orders.example.com/remoteEntry.js",
+  "remoteName": "orders",
+  "exposedModule": "./OrdersModule",
+  "moduleName": "OrdersModule",
+  "componentName": "OrdersTableComponent",
+  "inputs": {
+    "region": "north-america",
+    "currency": "USD"
+  },
+  "height": 560
+}
+```
+
+`componentName` selects one export from the exposed module, while `inputs`
+makes that component reusable across pages, brands, and business domains.
+
+### 4. Attach it to a page
+
+The API joins three records:
+
+```json
+{
+  "menu": {
+    "id": "order-center",
+    "parentId": "operations",
+    "label": "Order center"
+  },
+  "layout": {
+    "id": "orders-layout",
+    "menuId": "order-center",
+    "widgetIds": ["orders-table"],
+    "presentation": { "columns": 1, "gap": 18 }
+  }
+}
+```
+
+No new Angular route is required. The generic menu route resolves the menu ID,
+joins its layout and widget records, and delegates rendering to the registered
+widget renderer.
 
 ## Configuration flow
 
@@ -60,7 +216,7 @@ interface LayoutConfig {
 
 interface WidgetConfig {
   id: string;
-  type: 'native' | 'mfe' | 'iframe' | 'power-bi';
+  type: 'native' | 'mfe' | 'iframe' | 'power-bi' | 'html';
 }
 ```
 
@@ -95,6 +251,15 @@ The demo updates the in-memory mock API records through
 `CpbConfigService.registerWidget`. A production admin API would persist the same
 record, after which any compatible shell could consume it without importing the
 feature or adding a route.
+
+For a production implementation, add server-side validation for:
+
+- Allowed remote origins and HTTPS URLs
+- Unique widget IDs and valid destination layouts
+- Known exposed modules and component exports
+- JSON input schemas and payload size limits
+- Role-based publish permissions and an audit history
+- Version, health, rollback, and ownership metadata
 
 ## Dynamic routes
 
@@ -169,6 +334,10 @@ creates the exported Angular component, and applies configured inputs.
 Remote records may also provide a `demoView`. It renders a representative local
 preview while a demo remote is offline; production environments can omit it.
 
+The loader caches remote containers by URL and initializes each container once.
+Angular, RxJS, and Zone.js are shared as strict singleton dependencies in the
+included example, preventing duplicate framework runtimes.
+
 ## Included Webpack remote
 
 `projects/enterprise-mfe` is a complete Angular remote application and component
@@ -196,6 +365,19 @@ component code does not change.
 
 The remote can also run independently at `http://localhost:4201`, where it acts
 as a visual catalog for teams developing reusable components.
+
+## Production checklist
+
+- Host the shell and all remotes over HTTPS.
+- Share compatible Angular framework packages as singletons.
+- Use versioned remote URLs or a controlled cache-invalidation strategy.
+- Validate configuration records before they reach the browser.
+- Restrict remotes to an approved origin registry.
+- Add loading, error, timeout, telemetry, and rollback policies.
+- Fetch Power BI tokens from a backend; never commit access tokens.
+- Keep iframe sandbox permissions owned by shell code.
+- Test remote and shell version compatibility in CI.
+- Define ownership and support metadata for every registered widget.
 
 ## Embed security
 
@@ -227,3 +409,11 @@ projects/enterprise-mfe/
 npm run build
 npm test -- --watch=false --browsers=ChromeHeadless
 ```
+
+## Current demo limitations
+
+- The admin registry is in memory and resets after a browser refresh.
+- Authentication and MSAL are intentionally outside the current demo.
+- The Power BI widgets use a safe no-token placeholder state.
+- The GitHub Pages build packages the included MFE with the shell; a production
+  system would normally deploy remotes through independent pipelines.
