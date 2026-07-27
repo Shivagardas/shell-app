@@ -38,6 +38,7 @@ describe('CpbConfigService', () => {
         );
         const componentLab = menu.find((item) => item.id === 'component-lab');
         expect(componentLab?.children?.map((item) => item.id)).toEqual([
+          'runtime-gallery',
           'ui-patterns',
           'healthcare',
           'banking',

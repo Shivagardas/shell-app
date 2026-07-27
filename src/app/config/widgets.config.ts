@@ -12,7 +12,7 @@ export const WIDGET_CONFIGS: WidgetConfig[] = [
   {
     id: 'architecture-guide',
     title: 'How this application shell works',
-    description: 'How one API-defined page combines Webpack, Web Component, iframe, Power BI, HTML, and native applications.',
+    description: 'How one API-defined page combines Webpack, React mount, Web Component, iframe, Power BI, HTML, and native applications.',
     type: 'native',
     view: 'architecture',
     height: 560,
@@ -64,6 +64,93 @@ export const WIDGET_CONFIGS: WidgetConfig[] = [
     inputs: { schemaId: 'customer-search', submitLabel: 'Search records' },
     demoView: 'forms',
     height: 470,
+  },
+  {
+    id: 'runtime-angular-mfe',
+    title: 'Federated account table',
+    description: 'Angular standalone component loaded from an individual Webpack exposure.',
+    type: 'mfe',
+    remoteEntry: 'http://localhost:4201/remoteEntry.js?v=enterprise-ui',
+    remoteName: 'enterpriseUi',
+    exposedModule: './DynamicTable',
+    moduleName: 'DynamicTableComponent',
+    componentName: 'DynamicTableComponent',
+    inputs: {
+      title: 'Strategic accounts',
+      columns: [
+        { key: 'account', label: 'Account' },
+        { key: 'owner', label: 'Owner' },
+        { key: 'value', label: 'Contract', type: 'currency' },
+        { key: 'risk', label: 'Health', type: 'status' },
+      ],
+      rows: [
+        { account: 'Northstar Logistics', owner: 'M. Chen', value: 842200, risk: 'low' },
+        { account: 'Beacon Materials', owner: 'A. Patel', value: 516400, risk: 'medium' },
+        { account: 'Orchid Commerce', owner: 'J. Rivera', value: 398100, risk: 'high' },
+      ],
+    },
+    height: 500,
+  },
+  {
+    id: 'runtime-react-mount',
+    title: 'Mounted operations application',
+    description: 'React-compatible mount/unmount lifecycle with API-defined properties.',
+    type: 'mount',
+    scriptUrl: 'mount-apps/operations-center.js',
+    globalName: 'enterpriseOperations',
+    properties: {
+      title: 'Operations command center',
+      region: 'North America',
+      metrics: [
+        { label: 'Active workflows', value: '148', delta: '+12 today' },
+        { label: 'SLA compliance', value: '97.8%', delta: '+1.4%' },
+        { label: 'Open exceptions', value: '23', delta: '4 urgent' },
+      ],
+    },
+    height: 500,
+  },
+  {
+    id: 'runtime-web-component',
+    title: 'Framework-neutral status board',
+    description: 'Custom element loaded from a versionable JavaScript module.',
+    type: 'web-component',
+    scriptUrl: 'web-components/status-board.js',
+    tagName: 'enterprise-status-board',
+    properties: { heading: 'Platform release status', environment: 'Production' },
+    height: 440,
+  },
+  {
+    id: 'runtime-iframe',
+    title: 'Isolated partner application',
+    description: 'Separately hosted application contained by the shell iframe policy.',
+    type: 'iframe',
+    url: 'embeds/claims-workbench.html',
+    sandbox: 'allow-scripts allow-same-origin allow-forms',
+    height: 440,
+  },
+  {
+    id: 'runtime-powerbi',
+    title: 'Managed analytics report',
+    description: 'Power BI SDK boundary with a backend-issued embed contract.',
+    type: 'power-bi',
+    embedUrl: 'https://app.powerbi.com/reportEmbed',
+    reportId: 'runtime-gallery-demo',
+    height: 440,
+  },
+  {
+    id: 'runtime-html',
+    title: 'API content notice',
+    description: 'Sanitized, non-executable HTML delivered by an approved content API.',
+    type: 'html',
+    html: `
+      <h2>Runtime composition policy</h2>
+      <p>The shell selects a renderer from each application record. Teams release
+      independently while navigation, security, layout, and observability remain
+      governed by the parent shell.</p>
+      <h3>One page, six delivery contracts</h3>
+      <p>This gallery is composed entirely from menu, layout, and application data.</p>
+    `,
+    height: 320,
   },
   {
     id: 'healthcare-mfe',

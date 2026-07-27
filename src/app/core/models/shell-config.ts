@@ -1,6 +1,7 @@
 export type WidgetType =
   | 'native'
   | 'mfe'
+  | 'mount'
   | 'web-component'
   | 'iframe'
   | 'power-bi'
@@ -73,6 +74,13 @@ export interface WebComponentWidgetConfig extends BaseWidgetConfig {
   properties?: Record<string, unknown>;
 }
 
+export interface MountWidgetConfig extends BaseWidgetConfig {
+  type: 'mount';
+  scriptUrl: string;
+  globalName: string;
+  properties?: Record<string, unknown>;
+}
+
 export interface PowerBiWidgetConfig extends BaseWidgetConfig {
   type: 'power-bi';
   embedUrl: string;
@@ -88,6 +96,7 @@ export interface HtmlWidgetConfig extends BaseWidgetConfig {
 export type WidgetConfig =
   | NativeWidgetConfig
   | MfeWidgetConfig
+  | MountWidgetConfig
   | WebComponentWidgetConfig
   | IframeWidgetConfig
   | PowerBiWidgetConfig

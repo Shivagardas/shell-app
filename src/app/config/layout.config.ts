@@ -50,6 +50,21 @@ export const LAYOUT_CONFIGS: LayoutConfig[] = [
     presentation: { columns: 1, gap: 18 },
   },
   {
+    id: 'runtime-gallery-layout',
+    menuId: 'runtime-gallery',
+    title: 'Enterprise runtime gallery',
+    eyebrow: 'Component lab / Mother shell composition',
+    widgetIds: [
+      'runtime-angular-mfe',
+      'runtime-react-mount',
+      'runtime-web-component',
+      'runtime-iframe',
+      'runtime-powerbi',
+      'runtime-html',
+    ],
+    presentation: { columns: 2, gap: 18 },
+  },
+  {
     id: 'ui-patterns-layout',
     menuId: 'ui-patterns',
     title: 'Enterprise UI patterns',

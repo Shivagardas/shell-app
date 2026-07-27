@@ -1,8 +1,8 @@
 # Nexus application shell
 
 Configuration-driven Angular shell for hosting native widgets, Webpack Module
-Federation applications, framework-neutral Web Components, sandboxed iframes,
-and Power BI reports.
+Federation applications, React-style mount remotes, framework-neutral Web
+Components, sandboxed iframes, and Power BI reports.
 
 ## Why this architecture
 
@@ -16,6 +16,7 @@ The same shell can therefore compose:
 
 - Angular components and NgModules exposed through Webpack Module Federation
 - React, Vue, Lit, Angular, or JavaScript applications packaged as Web Components
+- React or other framework bundles exposing `mount(container, props)` and cleanup
 - Independently hosted applications isolated in sandboxed iframes
 - Power BI reports using an API-issued embed configuration
 - Trusted informational HTML returned by a content API
@@ -46,6 +47,7 @@ enterprise domains:
 | Route | Industry pattern | Delivery |
 | --- | --- | --- |
 | `/menu/component-lab/ui-patterns` | Forms, tables, charts, billing, catalogs, and release status | Individual/module Webpack exports + Web Component + HTML |
+| `/menu/component-lab/runtime-gallery` | Parent-shell composition of all runtime contracts | Webpack + mount + Web Component + iframe + Power BI + HTML |
 | `/menu/component-lab/healthcare` | Patient worklist and care KPIs | Webpack Module Federation preview + native |
 | `/menu/component-lab/banking` | Searchable transaction investigation table | Webpack Module Federation preview |
 | `/menu/component-lab/hospitality` | Responsive image and content catalog | Native reusable component |
@@ -239,7 +241,7 @@ interface LayoutConfig {
 
 interface WidgetConfig {
   id: string;
-  type: 'native' | 'mfe' | 'web-component' | 'iframe' | 'power-bi' | 'html';
+  type: 'native' | 'mfe' | 'mount' | 'web-component' | 'iframe' | 'power-bi' | 'html';
 }
 ```
 
@@ -313,6 +315,7 @@ Widget types:
 - `iframe`: a URL rendered with the shell's fixed security policy
 - `power-bi`: `embedUrl`, `reportId`, and an API-issued `accessToken`
 - `mfe`: `remoteEntry`, `remoteName`, `exposedModule`, and `componentName`
+- `mount`: compiled script URL, global mount contract, and JSON properties
 - `web-component`: JavaScript module URL, custom element tag, and JSON properties
 - `html`: sanitized, non-executable content from an approved content API
 
@@ -328,6 +331,7 @@ Built-in registrations:
 ```text
 native    -> NativeWidgetComponent
 mfe       -> MfeWidgetComponent
+mount     -> MountWidgetComponent
 web-component -> WebComponentWidgetComponent
 iframe    -> IframeWidgetComponent
 power-bi  -> PowerBiWidgetComponent
@@ -420,6 +424,40 @@ creates the element, and applies API-defined properties:
 Web Components provide a small framework-neutral contract and optional Shadow
 DOM style isolation. Use an iframe instead when the application requires a
 separate security boundary, browsing context, or independent authentication.
+
+## React mount contract
+
+A React remote can remain independent from Angular by publishing a small global
+lifecycle adapter:
+
+```ts
+window.enterpriseOperations = {
+  mount(container, props) {
+    const root = createRoot(container);
+    root.render(<OperationsApp {...props} />);
+    return () => root.unmount();
+  }
+};
+```
+
+Register the compiled script through Admin:
+
+```json
+{
+  "id": "operations-center",
+  "type": "mount",
+  "scriptUrl": "https://cdn.example.com/operations/3.2.0/index.js",
+  "globalName": "enterpriseOperations",
+  "properties": {
+    "region": "north-america"
+  }
+}
+```
+
+The shell loads the script once, provides an isolated mount container, passes
+runtime properties, and calls the returned cleanup function during navigation.
+The included dependency-free demo implements this exact contract; a production
+React build can replace its internals without changing the shell.
 
 The remote can also run independently at `http://localhost:4201`, where it acts
 as a visual catalog for teams developing reusable components.

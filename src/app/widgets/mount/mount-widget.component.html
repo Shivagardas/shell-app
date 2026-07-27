@@ -1,0 +1,6 @@
+<div #host class="mount-host"></div>
+@if (state === 'loading') {
+  <div class="state"><strong>Mounting framework application</strong><span>{{ config.globalName }}</span></div>
+} @else if (state === 'error') {
+  <div class="state error"><strong>Mounted application could not load</strong><span>{{ errorMessage }}</span></div>
+}

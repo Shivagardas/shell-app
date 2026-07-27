@@ -49,7 +49,7 @@ export class ShellAssistantComponent {
       normalized === 'help'
     ) {
       this.reply(
-        'This shell builds pages from menu, layout, and application records. One page can mix Webpack MFEs, iframes, Power BI reports, HTML, and native components at runtime.',
+        'This parent shell builds pages from menu, layout, and application records. One page can mix Angular Webpack MFEs, React-style mount apps, Web Components, iframes, Power BI, HTML, and native components.',
       );
       return;
     }

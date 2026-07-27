@@ -16,6 +16,7 @@ import {
   IframeWidgetConfig,
   MenuConfig,
   MfeWidgetConfig,
+  MountWidgetConfig,
   NativeWidgetConfig,
   PowerBiWidgetConfig,
   WebComponentWidgetConfig,
@@ -26,6 +27,7 @@ import { RemoteModuleLoaderService } from '../core/services/remote-module-loader
 import { CpbConfigService } from '../service/cpb-config.service';
 import { HtmlWidgetComponent } from '../widgets/html/html-widget.component';
 import { IframeWidgetComponent } from '../widgets/iframe/iframe-widget.component';
+import { MountWidgetComponent } from '../widgets/mount/mount-widget.component';
 import { PowerBiWidgetComponent } from '../widgets/power-bi/power-bi-widget.component';
 import { WebComponentWidgetComponent } from '../widgets/web-component/web-component-widget.component';
 
@@ -46,6 +48,7 @@ type AdminTab = 'widgets' | 'menus';
     LucideAngularModule,
     HtmlWidgetComponent,
     IframeWidgetComponent,
+    MountWidgetComponent,
     PowerBiWidgetComponent,
     WebComponentWidgetComponent,
   ],
@@ -62,6 +65,7 @@ export class MfeAdminPanelComponent {
 
   readonly widgetTypes: { type: WidgetType; label: string; icon: string }[] = [
     { type: 'mfe', label: 'Webpack MFE', icon: 'blocks' },
+    { type: 'mount', label: 'React mount', icon: 'component' },
     { type: 'web-component', label: 'Web Component', icon: 'component' },
     { type: 'iframe', label: 'Iframe', icon: 'panels-top-left' },
     { type: 'power-bi', label: 'Power BI', icon: 'file-chart-column' },
@@ -132,6 +136,13 @@ export class MfeAdminPanelComponent {
   webComponentTagName = 'enterprise-status-board';
   webComponentPropertiesJson = JSON.stringify(
     { heading: 'Release control', environment: 'Production' },
+    null,
+    2,
+  );
+  mountScriptUrl = 'mount-apps/operations-center.js';
+  mountGlobalName = 'enterpriseOperations';
+  mountPropertiesJson = JSON.stringify(
+    { title: 'Operations command center', region: 'North America' },
     null,
     2,
   );
@@ -287,6 +298,10 @@ export class MfeAdminPanelComponent {
       this.moduleName = widget.moduleName;
       this.componentName = widget.componentName;
       this.inputsJson = JSON.stringify(widget.inputs ?? {}, null, 2);
+    } else if (widget.type === 'mount') {
+      this.mountScriptUrl = widget.scriptUrl;
+      this.mountGlobalName = widget.globalName;
+      this.mountPropertiesJson = JSON.stringify(widget.properties ?? {}, null, 2);
     } else if (widget.type === 'web-component') {
       this.webComponentScriptUrl = widget.scriptUrl;
       this.webComponentTagName = widget.tagName;
@@ -329,6 +344,13 @@ export class MfeAdminPanelComponent {
     this.webComponentTagName = 'enterprise-status-board';
     this.webComponentPropertiesJson = JSON.stringify(
       { heading: 'Release control', environment: 'Production' },
+      null,
+      2,
+    );
+    this.mountScriptUrl = 'mount-apps/operations-center.js';
+    this.mountGlobalName = 'enterpriseOperations';
+    this.mountPropertiesJson = JSON.stringify(
+      { title: 'Operations command center', region: 'North America' },
       null,
       2,
     );
@@ -451,6 +473,22 @@ export class MfeAdminPanelComponent {
             url: this.iframeUrl.trim(),
             sandbox: 'allow-scripts allow-same-origin allow-forms',
           } satisfies IframeWidgetConfig;
+        case 'mount': {
+          const properties = JSON.parse(this.mountPropertiesJson) as unknown;
+          if (!properties || Array.isArray(properties) || typeof properties !== 'object') {
+            throw new Error('Mount properties must be a JSON object.');
+          }
+          if (!this.mountScriptUrl.trim() || !this.mountGlobalName.trim()) {
+            throw new Error('Mount script URL and global contract name are required.');
+          }
+          return {
+            ...base,
+            type: 'mount',
+            scriptUrl: this.mountScriptUrl.trim(),
+            globalName: this.mountGlobalName.trim(),
+            properties: properties as Record<string, unknown>,
+          } satisfies MountWidgetConfig;
+        }
         case 'web-component': {
           const properties = JSON.parse(this.webComponentPropertiesJson) as unknown;
           if (!properties || Array.isArray(properties) || typeof properties !== 'object') {

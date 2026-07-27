@@ -95,6 +95,11 @@
               <label><span>Component export</span><input name="componentName" [(ngModel)]="componentName" /></label>
               <label class="wide"><span>Component inputs <em>JSON</em></span><textarea name="inputsJson" rows="6" [(ngModel)]="inputsJson" spellcheck="false"></textarea></label>
             }
+            @case ('mount') {
+              <label class="wide"><span>Compiled application URL <em>Required</em></span><input name="mountScriptUrl" [(ngModel)]="mountScriptUrl" /><small>A React build can publish a global mount/unmount contract from this script.</small></label>
+              <label class="wide"><span>Global contract name <em>Required</em></span><input name="mountGlobalName" [(ngModel)]="mountGlobalName" /></label>
+              <label class="wide"><span>Mount properties <em>JSON</em></span><textarea name="mountPropertiesJson" rows="6" [(ngModel)]="mountPropertiesJson" spellcheck="false"></textarea></label>
+            }
             @case ('web-component') {
               <label class="wide"><span>JavaScript module URL <em>Required</em></span><input name="webComponentScriptUrl" [(ngModel)]="webComponentScriptUrl" /><small>Can be produced by React, Vue, Angular, Lit, or vanilla JavaScript.</small></label>
               <label class="wide"><span>Custom element tag <em>Required</em></span><input name="webComponentTagName" [(ngModel)]="webComponentTagName" /></label>
@@ -140,6 +145,7 @@
         @if (preview(); as previewWidget) {
           @switch (previewWidget.type) {
             @case ('iframe') { <div class="standard-preview"><app-iframe-widget [config]="previewWidget" /></div> }
+            @case ('mount') { <div class="standard-preview"><app-mount-widget [config]="previewWidget" /></div> }
             @case ('web-component') { <div class="standard-preview"><app-web-component-widget [config]="previewWidget" /></div> }
             @case ('power-bi') { <div class="standard-preview"><app-power-bi-widget [config]="previewWidget" /></div> }
             @case ('html') { <div class="standard-preview html-preview"><app-html-widget [config]="previewWidget" /></div> }

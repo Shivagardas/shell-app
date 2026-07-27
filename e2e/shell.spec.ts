@@ -65,6 +65,17 @@ test.describe('shell navigation and runtime renderers', () => {
     await expectInsideWidget(page, 'enterprise-content-catalog');
   });
 
+  test('composes every runtime contract in the mother shell', async ({ page }) => {
+    await openComponentLab(page, 'Runtime gallery');
+    await expect(page.getByRole('heading', { name: 'Enterprise runtime gallery' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Strategic accounts' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Operations command center' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Platform release status' })).toBeVisible();
+    await expect(page.frameLocator('iframe').getByText('Claims partner portal')).toBeVisible();
+    await expect(page.getByText('Power BI renderer is ready')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Runtime composition policy' })).toBeVisible();
+  });
+
   test('renders healthcare and banking table data', async ({ page }) => {
     await openComponentLab(page, 'Healthcare');
     await expect(page.getByText('Maya Thompson')).toBeVisible();
@@ -101,7 +112,7 @@ test.describe('admin configuration console', () => {
     await openShell(page);
     await page.getByRole('button', { name: 'Shell assistant' }).click();
     await page.getByRole('button', { name: 'Explain the shell' }).click();
-    await expect(page.getByText('One page can mix Webpack MFEs')).toBeVisible();
+    await expect(page.getByText('One page can mix Angular Webpack MFEs')).toBeVisible();
 
     await page.getByLabel('Assistant command').fill('edit menu Component lab');
     await page.getByRole('button', { name: 'Run command' }).click();
@@ -130,6 +141,10 @@ test.describe('admin configuration console', () => {
     await page.getByRole('button', { name: 'Web Component' }).click();
     await page.getByRole('button', { name: 'Validate & preview' }).click();
     await expect(page.getByRole('heading', { name: 'Release control' })).toBeVisible();
+
+    await page.getByRole('button', { name: 'React mount' }).click();
+    await page.getByRole('button', { name: 'Validate & preview' }).click();
+    await expect(page.getByRole('heading', { name: 'Operations command center' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Power BI' }).click();
     await page.getByRole('button', { name: 'Validate & preview' }).click();
