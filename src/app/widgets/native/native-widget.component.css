@@ -215,6 +215,47 @@
 .table-row em.waiting { background: #fff3dc; color: #935d08; }
 .table-row .status { font-weight: 650; }
 
+.enterprise-form { padding-bottom: 18px; }
+
+.form-intro {
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  border-bottom: 1px solid #e5eaed;
+}
+
+.form-intro span { color: #287568; font-size: 9px; font-weight: 800; }
+.form-intro h3 { margin: 4px 0; color: #20313b; font-size: 15px; }
+.form-intro p { margin: 0; color: #77858f; font-size: 10px; }
+.form-intro > button { border: 0; background: transparent; color: #53636e; font: inherit; font-size: 11px; font-weight: 700; }
+
+.form-grid {
+  display: grid;
+  grid-template-columns: 1.4fr repeat(3, 1fr);
+  gap: 14px;
+  padding: 18px 0;
+}
+
+.enterprise-form label { display: grid; gap: 6px; color: #53626d; font-size: 10px; font-weight: 700; }
+.enterprise-form :is(input, select) { width: 100%; height: 36px; border: 1px solid #d6dfe3; border-radius: 5px; background: white; padding: 0 10px; color: #263640; font: inherit; font-size: 11px; }
+.enterprise-form small { color: #87939b; font-size: 9px; font-weight: 500; }
+.field-wide { grid-column: span 2; }
+
+.form-actions {
+  min-height: 50px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-top: 1px solid #e5eaed;
+}
+
+.enterprise-form .check-field { display: flex; grid-template-columns: 16px 1fr; align-items: center; gap: 8px; }
+.enterprise-form .check-field input { width: 15px; height: 15px; }
+.form-actions button { min-height: 35px; display: inline-flex; align-items: center; gap: 7px; padding: 0 13px; border: 1px solid #0c5f55; border-radius: 5px; background: #0f6b60; color: white; font: inherit; font-size: 11px; font-weight: 750; }
+
 .hotel-toolbar {
   min-height: 70px;
   display: flex;
@@ -290,6 +331,7 @@
   .hotel-card:last-child { display: none; }
   .media-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .data-surface { overflow-x: auto; }
+  .form-grid { grid-template-columns: repeat(2, 1fr); }
 }
 
 @media (max-width: 560px) {
@@ -299,4 +341,7 @@
   .hotel-grid { grid-template-columns: 1fr; }
   .hotel-card:last-child { display: block; }
   .featured-media { min-height: 260px; padding: 22px; }
+  .form-grid { grid-template-columns: 1fr; }
+  .field-wide { grid-column: auto; }
+  .form-actions { align-items: flex-start; flex-direction: column; padding-top: 14px; }
 }

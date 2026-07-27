@@ -9,14 +9,18 @@ import { IframeWidgetConfig } from '../../core/models/shell-config';
   styleUrl: './iframe-widget.component.css',
 })
 export class IframeWidgetComponent {
-  config?: IframeWidgetConfig;
+  private configValue?: IframeWidgetConfig;
   safeUrl?: SafeResourceUrl;
 
   constructor(private readonly sanitizer: DomSanitizer) {}
 
   @Input({ required: true })
-  set widgetConfig(config: IframeWidgetConfig) {
-    this.config = config;
+  set config(config: IframeWidgetConfig) {
+    this.configValue = config;
     this.safeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(config.url);
+  }
+
+  get config(): IframeWidgetConfig | undefined {
+    return this.configValue;
   }
 }

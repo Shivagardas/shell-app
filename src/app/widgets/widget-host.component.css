@@ -58,3 +58,13 @@ app-mfe-widget {
   position: absolute;
   inset: 0;
 }
+
+.unsupported {
+  min-height: 240px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 9px;
+  color: #8a4d20;
+  font-size: 12px;
+}

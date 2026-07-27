@@ -1,0 +1,24 @@
+:host {
+  display: block;
+  height: 100%;
+}
+
+.html-content {
+  padding: 20px 0;
+  color: #394954;
+  font-size: 13px;
+  line-height: 1.65;
+}
+
+.html-content :is(h1, h2, h3) {
+  margin: 0 0 8px;
+  color: #1e2e38;
+  letter-spacing: 0;
+}
+
+.html-content :is(h1, h2) { font-size: 18px; }
+.html-content h3 { margin-top: 20px; font-size: 14px; }
+.html-content p { margin: 0 0 12px; }
+.html-content ul { margin: 8px 0 16px; padding-left: 20px; }
+.html-content a { color: #176b91; }
+.html-content code { padding: 2px 5px; border-radius: 3px; background: #edf2f4; font-size: 11px; }

@@ -34,6 +34,13 @@ export const MENU_CONFIGS: MenuConfig[] = [
   },
   { id: 'component-lab', label: 'Component lab', icon: 'blocks', order: 40 },
   {
+    id: 'ui-patterns',
+    parentId: 'component-lab',
+    label: 'Enterprise UI',
+    icon: 'component',
+    order: 5,
+  },
+  {
     id: 'healthcare',
     parentId: 'component-lab',
     label: 'Healthcare',

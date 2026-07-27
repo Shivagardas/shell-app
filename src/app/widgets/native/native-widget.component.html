@@ -96,6 +96,60 @@
       </div>
     </div>
   }
+  @case ('forms') {
+    <form class="enterprise-form">
+      <div class="form-intro">
+        <div>
+          <span>REUSABLE FILTER SCHEMA</span>
+          <h3>Customer and account search</h3>
+          <p>Responsive fields, validation space, and predictable keyboard order.</p>
+        </div>
+        <button type="button">Reset</button>
+      </div>
+      <div class="form-grid">
+        <label class="field-wide">
+          <span>Customer or organization</span>
+          <input type="search" placeholder="Name, customer ID, or email" />
+          <small>Enter at least 3 characters</small>
+        </label>
+        <label>
+          <span>Business unit</span>
+          <select>
+            <option>All business units</option>
+            <option>Commercial</option>
+            <option>Consumer</option>
+            <option>Wealth management</option>
+          </select>
+        </label>
+        <label>
+          <span>Status</span>
+          <select>
+            <option>Any status</option>
+            <option>Active</option>
+            <option>Pending review</option>
+            <option>Restricted</option>
+          </select>
+        </label>
+        <label>
+          <span>Created after</span>
+          <input type="date" value="2026-01-01" />
+        </label>
+        <label>
+          <span>Region</span>
+          <select>
+            <option>All regions</option>
+            <option>North America</option>
+            <option>Europe</option>
+            <option>Asia Pacific</option>
+          </select>
+        </label>
+      </div>
+      <div class="form-actions">
+        <label class="check-field"><input type="checkbox" checked /> Include related accounts</label>
+        <button type="submit"><lucide-icon name="search" [size]="15" />Search records</button>
+      </div>
+    </form>
+  }
   @case ('hospitality') {
     <div class="hotel-toolbar">
       <div><strong>Chicago</strong><span>Aug 14–17 · 2 guests</span></div>

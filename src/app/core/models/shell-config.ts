@@ -1,4 +1,4 @@
-export type WidgetType = 'native' | 'mfe' | 'iframe' | 'power-bi';
+export type WidgetType = 'native' | 'mfe' | 'iframe' | 'power-bi' | 'html';
 
 export interface ShellSettings {
   appName: string;
@@ -34,6 +34,7 @@ export interface NativeWidgetConfig extends BaseWidgetConfig {
     | 'healthcare'
     | 'care-summary'
     | 'banking'
+    | 'forms'
     | 'hospitality'
     | 'media';
 }
@@ -46,7 +47,7 @@ export interface MfeWidgetConfig extends BaseWidgetConfig {
   moduleName: string;
   componentName: string;
   inputs?: Record<string, unknown>;
-  demoView?: 'healthcare' | 'banking' | 'hospitality' | 'media';
+  demoView?: NativeWidgetConfig['view'];
 }
 
 export interface IframeWidgetConfig extends BaseWidgetConfig {
@@ -63,11 +64,17 @@ export interface PowerBiWidgetConfig extends BaseWidgetConfig {
   accessToken?: string;
 }
 
+export interface HtmlWidgetConfig extends BaseWidgetConfig {
+  type: 'html';
+  html: string;
+}
+
 export type WidgetConfig =
   | NativeWidgetConfig
   | MfeWidgetConfig
   | IframeWidgetConfig
-  | PowerBiWidgetConfig;
+  | PowerBiWidgetConfig
+  | HtmlWidgetConfig;
 
 export interface LayoutConfig {
   id: string;

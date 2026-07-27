@@ -31,6 +31,7 @@ import {
   TriangleAlert,
   X,
   Clapperboard,
+  Component as ComponentIcon,
 } from 'lucide-angular';
 
 export const SHELL_ICON_PROVIDERS = LucideAngularModule.pick({
@@ -65,4 +66,5 @@ export const SHELL_ICON_PROVIDERS = LucideAngularModule.pick({
   TriangleAlert,
   X,
   Clapperboard,
+  Component: ComponentIcon,
 });

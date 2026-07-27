@@ -1,46 +1,48 @@
-import { Component, Input } from '@angular/core';
-import { LucideAngularModule } from 'lucide-angular';
 import {
-  IframeWidgetConfig,
-  MfeWidgetConfig,
-  NativeWidgetConfig,
-  PowerBiWidgetConfig,
-  WidgetConfig,
-} from '../core/models/shell-config';
-import { IframeWidgetComponent } from './iframe/iframe-widget.component';
-import { MfeWidgetComponent } from './mfe/mfe-widget.component';
-import { NativeWidgetComponent } from './native/native-widget.component';
-import { PowerBiWidgetComponent } from './power-bi/power-bi-widget.component';
+  AfterViewInit,
+  Component,
+  ComponentRef,
+  Input,
+  OnChanges,
+  ViewContainerRef,
+  inject,
+  viewChild,
+} from '@angular/core';
+import { LucideAngularModule } from 'lucide-angular';
+import { WidgetConfig } from '../core/models/shell-config';
+import { WidgetRendererRegistryService } from './widget-renderer-registry.service';
 
 @Component({
   selector: 'app-widget-host',
   standalone: true,
-  imports: [
-    LucideAngularModule,
-    IframeWidgetComponent,
-    MfeWidgetComponent,
-    NativeWidgetComponent,
-    PowerBiWidgetComponent,
-  ],
+  imports: [LucideAngularModule],
   templateUrl: './widget-host.component.html',
   styleUrl: './widget-host.component.css',
 })
-export class WidgetHostComponent {
+export class WidgetHostComponent implements AfterViewInit, OnChanges {
   @Input({ required: true }) widget!: WidgetConfig;
+  readonly outlet = viewChild.required('outlet', { read: ViewContainerRef });
+  unsupported = false;
+  private readonly registry = inject(WidgetRendererRegistryService);
+  private componentRef?: ComponentRef<unknown>;
+  private ready = false;
 
-  asNative(widget: WidgetConfig): NativeWidgetConfig {
-    return widget as NativeWidgetConfig;
+  ngAfterViewInit(): void {
+    this.ready = true;
+    this.render();
   }
 
-  asMfe(widget: WidgetConfig): MfeWidgetConfig {
-    return widget as MfeWidgetConfig;
+  ngOnChanges(): void {
+    if (this.ready) this.render();
   }
 
-  asIframe(widget: WidgetConfig): IframeWidgetConfig {
-    return widget as IframeWidgetConfig;
-  }
-
-  asPowerBi(widget: WidgetConfig): PowerBiWidgetConfig {
-    return widget as PowerBiWidgetConfig;
+  private render(): void {
+    const outlet = this.outlet();
+    outlet.clear();
+    const renderer = this.registry.resolve(this.widget.type);
+    this.unsupported = !renderer;
+    if (!renderer) return;
+    this.componentRef = outlet.createComponent(renderer);
+    this.componentRef.setInput('config', this.widget);
   }
 }

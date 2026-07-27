@@ -50,6 +50,14 @@ export const LAYOUT_CONFIGS: LayoutConfig[] = [
     presentation: { columns: 1, gap: 18 },
   },
   {
+    id: 'ui-patterns-layout',
+    menuId: 'ui-patterns',
+    title: 'Enterprise UI patterns',
+    eyebrow: 'Component lab / Reusable Webpack modules',
+    widgetIds: ['forms-mfe', 'banking-mfe', 'catalog-mfe', 'html-guidance'],
+    presentation: { columns: 1, gap: 18 },
+  },
+  {
     id: 'healthcare-layout',
     menuId: 'healthcare',
     title: 'Healthcare operations',

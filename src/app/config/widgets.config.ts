@@ -36,6 +36,20 @@ export const WIDGET_CONFIGS: WidgetConfig[] = [
   },
   { id: 'inventory-status', title: 'Inventory status', type: 'native', view: 'operations', height: 500 },
   {
+    id: 'forms-mfe',
+    title: 'Search and filter form',
+    description: 'Reusable Webpack form module with inputs, dropdowns, validation, and actions.',
+    type: 'mfe',
+    remoteEntry: 'http://localhost:4203/remoteEntry.js',
+    remoteName: 'enterpriseUi',
+    exposedModule: './FilterFormModule',
+    moduleName: 'FilterFormModule',
+    componentName: 'FilterFormComponent',
+    inputs: { schemaId: 'customer-search', submitLabel: 'Search records' },
+    demoView: 'forms',
+    height: 470,
+  },
+  {
     id: 'healthcare-mfe',
     title: 'Patient care worklist',
     description: 'Webpack remote component with typed filters, rows, and actions.',
@@ -78,6 +92,40 @@ export const WIDGET_CONFIGS: WidgetConfig[] = [
     type: 'native',
     view: 'hospitality',
     height: 590,
+  },
+  {
+    id: 'catalog-mfe',
+    title: 'Image and description catalog',
+    description: 'Webpack content module for product, property, service, or media discovery.',
+    type: 'mfe',
+    remoteEntry: 'http://localhost:4203/remoteEntry.js',
+    remoteName: 'enterpriseUi',
+    exposedModule: './ContentCatalogModule',
+    moduleName: 'ContentCatalogModule',
+    componentName: 'ContentCatalogComponent',
+    inputs: { collectionId: 'featured-properties', pageSize: 3 },
+    demoView: 'hospitality',
+    height: 610,
+  },
+  {
+    id: 'html-guidance',
+    title: 'API-delivered HTML content',
+    description: 'Sanitized informational HTML for notices, help, policy, and rich descriptions.',
+    type: 'html',
+    html: `
+      <h2>Trusted content renderer</h2>
+      <p>The HTML renderer supports structured content returned by an approved content API.
+      Angular sanitizes the markup before it enters the page.</p>
+      <h3>Good uses</h3>
+      <ul>
+        <li>Policy and compliance notices</li>
+        <li>Contextual help and release notes</li>
+        <li>Product or service descriptions</li>
+      </ul>
+      <p>Interactive applications should use a <code>mfe</code> or <code>iframe</code>
+      renderer instead of executable HTML.</p>
+    `,
+    height: 330,
   },
   {
     id: 'media-catalog',

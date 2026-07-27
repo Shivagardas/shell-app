@@ -12,6 +12,7 @@ enterprise domains:
 
 | Route | Industry pattern | Delivery |
 | --- | --- | --- |
+| `/menu/component-lab/ui-patterns` | Forms, dropdowns, tables, and image catalogs | Webpack MFE previews + sanitized HTML |
 | `/menu/component-lab/healthcare` | Patient worklist and care KPIs | Webpack Module Federation preview + native |
 | `/menu/component-lab/banking` | Searchable transaction investigation table | Webpack Module Federation preview |
 | `/menu/component-lab/hospitality` | Responsive image and content catalog | Native reusable component |
@@ -102,6 +103,27 @@ Widget types:
 - `iframe`: a URL rendered with the shell's fixed security policy
 - `power-bi`: `embedUrl`, `reportId`, and an API-issued `accessToken`
 - `mfe`: `remoteEntry`, `remoteName`, `exposedModule`, and `componentName`
+- `html`: sanitized, non-executable content from an approved content API
+
+## Renderer registry
+
+`WidgetHostComponent` is intentionally renderer-agnostic. It asks
+`WidgetRendererRegistryService` for the component registered for the widget
+`type`, creates that component dynamically, and passes the complete widget
+record through its `config` input.
+
+Built-in registrations:
+
+```text
+native    -> NativeWidgetComponent
+mfe       -> MfeWidgetComponent
+iframe    -> IframeWidgetComponent
+power-bi  -> PowerBiWidgetComponent
+html      -> HtmlWidgetComponent
+```
+
+New content types only require a config model, a renderer component with a
+`config` input, and one registry entry. The host template does not change.
 
 ## Module Federation contract
 
