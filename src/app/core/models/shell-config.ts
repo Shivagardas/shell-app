@@ -27,7 +27,15 @@ interface BaseWidgetConfig {
 
 export interface NativeWidgetConfig extends BaseWidgetConfig {
   type: 'native';
-  view: 'overview' | 'activity' | 'operations';
+  view:
+    | 'overview'
+    | 'activity'
+    | 'operations'
+    | 'healthcare'
+    | 'care-summary'
+    | 'banking'
+    | 'hospitality'
+    | 'media';
 }
 
 export interface MfeWidgetConfig extends BaseWidgetConfig {
@@ -38,6 +46,7 @@ export interface MfeWidgetConfig extends BaseWidgetConfig {
   moduleName: string;
   componentName: string;
   inputs?: Record<string, unknown>;
+  demoView?: 'healthcare' | 'banking' | 'hospitality' | 'media';
 }
 
 export interface IframeWidgetConfig extends BaseWidgetConfig {

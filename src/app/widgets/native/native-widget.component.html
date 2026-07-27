@@ -42,4 +42,97 @@
       </div>
     </div>
   }
+  @case ('healthcare') {
+    <div class="data-surface">
+      <div class="data-toolbar care-toolbar">
+        <label><lucide-icon name="search" [size]="15" /><input aria-label="Search patients" placeholder="Search patients" /></label>
+        <button type="button">Today</button>
+        <button type="button">All care teams</button>
+        <span>4 patients</span>
+      </div>
+      <div class="enterprise-table patient-table">
+        <div class="table-row table-heading">
+          <span>Patient</span><span>Record</span><span>Care need</span><span>Time</span><span>Status</span>
+        </div>
+        @for (patient of patients; track patient.id) {
+          <div class="table-row">
+            <strong>{{ patient.name }}</strong>
+            <code>{{ patient.id }}</code>
+            <span>{{ patient.need }}</span>
+            <span class="amount">{{ patient.time }}</span>
+            <em [class]="patient.status.toLowerCase()">{{ patient.status }}</em>
+          </div>
+        }
+      </div>
+    </div>
+  }
+  @case ('care-summary') {
+    <div class="care-summary">
+      <div><span>Patients today</span><strong>148</strong><small>12 awaiting discharge</small></div>
+      <div><span>Average wait</span><strong>18m</strong><small>4m below target</small></div>
+      <div><span>Bed capacity</span><strong>86%</strong><small>24 beds available</small></div>
+    </div>
+  }
+  @case ('banking') {
+    <div class="data-surface">
+      <div class="data-toolbar">
+        <label><lucide-icon name="search" [size]="15" /><input aria-label="Search transactions" placeholder="Search transactions" /></label>
+        <button type="button">All risk levels</button>
+        <span>5 transactions</span>
+      </div>
+      <div class="enterprise-table">
+        <div class="table-row table-heading">
+          <span>Counterparty</span><span>Reference</span><span>Amount</span><span>Risk</span><span>Status</span>
+        </div>
+        @for (transaction of transactions; track transaction.reference) {
+          <div class="table-row">
+            <strong>{{ transaction.merchant }}</strong>
+            <code>{{ transaction.reference }}</code>
+            <span class="amount">{{ transaction.amount }}</span>
+            <em [class]="transaction.risk.toLowerCase()">{{ transaction.risk }}</em>
+            <span class="status">{{ transaction.status }}</span>
+          </div>
+        }
+      </div>
+    </div>
+  }
+  @case ('hospitality') {
+    <div class="hotel-toolbar">
+      <div><strong>Chicago</strong><span>Aug 14–17 · 2 guests</span></div>
+      <button type="button"><lucide-icon name="search" [size]="15" />Update search</button>
+    </div>
+    <div class="hotel-grid">
+      @for (hotel of hotels; track hotel.name) {
+        <article class="hotel-card">
+          <img [src]="hotel.image" [alt]="hotel.name" />
+          <div class="hotel-copy">
+            <span>{{ hotel.location }}</span>
+            <h3>{{ hotel.name }}</h3>
+            <div class="tags">@for (tag of hotel.tags; track tag) { <small>{{ tag }}</small> }</div>
+            <p><strong>{{ hotel.rate }}</strong> / night</p>
+          </div>
+        </article>
+      }
+    </div>
+  }
+  @case ('media') {
+    <section class="featured-media">
+      <div>
+        <span>NEXUS ORIGINAL</span>
+        <h3>After the Signal</h3>
+        <p>A systems engineer follows a transmission no one else can hear.</p>
+        <button type="button"><lucide-icon name="play" [size]="16" />Play</button>
+      </div>
+    </section>
+    <div class="media-heading"><strong>Continue watching</strong><button type="button">View all</button></div>
+    <div class="media-rail">
+      @for (item of media; track item.title) {
+        <article>
+          <img [src]="item.image" [alt]="item.title" />
+          <strong>{{ item.title }}</strong>
+          <span>{{ item.meta }}</span>
+        </article>
+      }
+    </div>
+  }
 }

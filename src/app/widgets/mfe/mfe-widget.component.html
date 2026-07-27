@@ -1,6 +1,24 @@
 <div #host class="remote-host"></div>
 
-@if (state !== 'loaded') {
+@if (state !== 'loaded' && demoConfig; as preview) {
+  <div class="mfe-preview">
+    <div class="contract-bar">
+      <span><lucide-icon name="blocks" [size]="14" />Webpack remote preview</span>
+      <code>{{ config.remoteName }}/{{ config.exposedModule }}</code>
+      <button type="button" (click)="load()" [disabled]="state === 'loading'">
+        <lucide-icon name="plug-zap" [size]="14" />
+        {{ state === 'loading' ? 'Connecting…' : 'Connect live remote' }}
+      </button>
+    </div>
+    @if (state === 'error') {
+      <div class="remote-note">
+        <lucide-icon name="triangle-alert" [size]="14" />
+        Preview remains active because the example remote is offline.
+      </div>
+    }
+    <app-native-widget [config]="preview" />
+  </div>
+} @else if (state !== 'loaded') {
   <div class="mfe-state">
     <span class="mfe-icon">
       <lucide-icon [name]="state === 'error' ? 'triangle-alert' : 'blocks'" [size]="28" />

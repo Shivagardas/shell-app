@@ -7,6 +7,21 @@ Federation applications, sandboxed iframes, and Power BI reports.
 
 [Open the GitHub Pages demo](https://shivagardas.github.io/shell-app/)
 
+The **Component lab** section demonstrates reusable modules across common
+enterprise domains:
+
+| Route | Industry pattern | Delivery |
+| --- | --- | --- |
+| `/menu/component-lab/healthcare` | Patient worklist and care KPIs | Webpack Module Federation preview + native |
+| `/menu/component-lab/banking` | Searchable transaction investigation table | Webpack Module Federation preview |
+| `/menu/component-lab/hospitality` | Responsive image and content catalog | Native reusable component |
+| `/menu/component-lab/media` | OTT feature and content rails | Native reusable component |
+| `/menu/component-lab/embed-lab` | Claims portal and analytics report | iframe + Power BI |
+
+The Webpack previews remain useful without separate remote servers. Select
+**Connect live remote** to exercise the configured runtime loader when the
+example remote is available.
+
 ## Run locally
 
 ```bash
@@ -84,7 +99,7 @@ Examples:
 Widget types:
 
 - `native`: a component owned by the shell
-- `iframe`: a URL plus optional `sandbox` and `allow` policies
+- `iframe`: a URL rendered with the shell's fixed security policy
 - `power-bi`: `embedUrl`, `reportId`, and an API-issued `accessToken`
 - `mfe`: `remoteEntry`, `remoteName`, `exposedModule`, and `componentName`
 
@@ -107,6 +122,17 @@ The MFE remote must expose a component class from the configured module:
 
 The shell initializes Webpack's default share scope, loads the remote container,
 creates the exported Angular component, and applies configured inputs.
+
+Remote records may also provide a `demoView`. It renders a representative local
+preview while a demo remote is offline; production environments can omit it.
+
+## Embed security
+
+The iframe renderer keeps `sandbox` and `allow` static in its template because
+Angular requires security-sensitive iframe attributes to be fixed before the
+URL is assigned. Organizations can define stricter renderer variants for
+trusted partner classes, but menu APIs should never be allowed to loosen the
+shell's iframe policy at runtime.
 
 ## Project structure
 

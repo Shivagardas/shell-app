@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Claims Partner Portal</title>
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; background: #f6f8f9; color: #24333d; font: 13px Inter, Arial, sans-serif; }
+    header { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-bottom: 1px solid #dce4e7; background: white; }
+    .mark { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 5px; background: #205b85; color: white; font-weight: 800; }
+    header strong { font-size: 13px; }
+    header > span:last-child { margin-left: auto; color: #75828c; font-size: 10px; }
+    main { padding: 16px; }
+    .summary { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 14px; }
+    .metric { padding: 13px; border: 1px solid #dce4e7; border-radius: 6px; background: white; }
+    .metric span, .metric small { display: block; color: #74818b; font-size: 9px; }
+    .metric strong { display: block; margin: 5px 0 3px; font-size: 20px; }
+    .panel { overflow: hidden; border: 1px solid #dce4e7; border-radius: 6px; background: white; }
+    .toolbar { min-height: 48px; display: flex; align-items: center; gap: 8px; padding: 0 12px; border-bottom: 1px solid #e5eaed; }
+    input, select { height: 30px; border: 1px solid #d4dde1; border-radius: 4px; background: white; padding: 0 8px; color: #34434d; font: inherit; font-size: 10px; }
+    input { min-width: 0; flex: 1; }
+    .row { min-height: 52px; display: grid; grid-template-columns: 1fr .8fr .7fr; align-items: center; gap: 10px; padding: 0 12px; border-bottom: 1px solid #ebeff1; font-size: 10px; }
+    .row:last-child { border-bottom: 0; }
+    .row strong, .row small { display: block; }
+    .row small { margin-top: 3px; color: #7c8992; }
+    .badge { width: max-content; padding: 4px 6px; border-radius: 4px; background: #fff1d8; color: #8a5706; font-weight: 700; }
+    .badge.ready { background: #e5f3ed; color: #08745b; }
+    @media (max-width: 560px) { .summary { grid-template-columns: 1fr; } .metric { padding: 9px 12px; } }
+  </style>
+</head>
+<body>
+  <header><span class="mark">CP</span><strong>Claims partner portal</strong><span>Isolated iframe application</span></header>
+  <main>
+    <section class="summary">
+      <div class="metric"><span>OPEN CLAIMS</span><strong>284</strong><small>18 added today</small></div>
+      <div class="metric"><span>AVG. CYCLE</span><strong>4.2d</strong><small>0.6d improvement</small></div>
+      <div class="metric"><span>NEEDS REVIEW</span><strong>16</strong><small>5 high priority</small></div>
+    </section>
+    <section class="panel">
+      <div class="toolbar"><input aria-label="Search claims" placeholder="Search claim or member"><select aria-label="Status"><option>All statuses</option><option>Needs review</option><option>Ready</option></select></div>
+      <div class="row"><span><strong>CLM-820194</strong><small>Jordan Lee · Medical</small></span><span>$12,480.20</span><span class="badge">Needs review</span></div>
+      <div class="row"><span><strong>CLM-715028</strong><small>Casey Martin · Dental</small></span><span>$2,940.00</span><span class="badge ready">Ready</span></div>
+      <div class="row"><span><strong>CLM-604291</strong><small>Alex Morgan · Medical</small></span><span>$8,215.60</span><span class="badge ready">Ready</span></div>
+      <div class="row"><span><strong>CLM-490175</strong><small>Taylor Kim · Vision</small></span><span>$685.40</span><span class="badge">Needs review</span></div>
+    </section>
+  </main>
+</body>
+</html>

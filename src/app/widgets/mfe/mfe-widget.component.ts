@@ -8,13 +8,14 @@ import {
   viewChild,
 } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
-import { MfeWidgetConfig } from '../../core/models/shell-config';
+import { MfeWidgetConfig, NativeWidgetConfig } from '../../core/models/shell-config';
 import { RemoteModuleLoaderService } from '../../core/services/remote-module-loader.service';
+import { NativeWidgetComponent } from '../native/native-widget.component';
 
 @Component({
   selector: 'app-mfe-widget',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, NativeWidgetComponent],
   templateUrl: './mfe-widget.component.html',
   styleUrl: './mfe-widget.component.css',
 })
@@ -24,6 +25,16 @@ export class MfeWidgetComponent {
   state: 'idle' | 'loading' | 'loaded' | 'error' = 'idle';
   errorMessage = '';
   private componentRef?: ComponentRef<unknown>;
+
+  get demoConfig(): NativeWidgetConfig | undefined {
+    if (!this.config.demoView) return undefined;
+    return {
+      id: `${this.config.id}-preview`,
+      title: this.config.title,
+      type: 'native',
+      view: this.config.demoView,
+    };
+  }
 
   constructor(
     private readonly loader: RemoteModuleLoaderService,

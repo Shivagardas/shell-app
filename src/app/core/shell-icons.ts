@@ -11,6 +11,9 @@ import {
   FileChartColumn,
   Grid2X2 as Grid2x2,
   Globe2,
+  HeartPulse,
+  Hotel,
+  Landmark,
   LayoutDashboard,
   LucideAngularModule,
   Menu,
@@ -18,6 +21,7 @@ import {
   PanelsTopLeft,
   PackageCheck,
   PlugZap,
+  Play,
   Plus,
   Presentation,
   RefreshCw,
@@ -26,6 +30,7 @@ import {
   Shell,
   TriangleAlert,
   X,
+  Clapperboard,
 } from 'lucide-angular';
 
 export const SHELL_ICON_PROVIDERS = LucideAngularModule.pick({
@@ -41,12 +46,16 @@ export const SHELL_ICON_PROVIDERS = LucideAngularModule.pick({
   FileChartColumn,
   Grid2x2,
   Globe2,
+  HeartPulse,
+  Hotel,
+  Landmark,
   LayoutDashboard,
   Menu,
   Boxes,
   PanelsTopLeft,
   PackageCheck,
   PlugZap,
+  Play,
   Plus,
   Presentation,
   RefreshCw,
@@ -55,4 +64,5 @@ export const SHELL_ICON_PROVIDERS = LucideAngularModule.pick({
   Shell,
   TriangleAlert,
   X,
+  Clapperboard,
 });

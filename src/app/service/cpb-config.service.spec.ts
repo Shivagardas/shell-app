@@ -35,8 +35,28 @@ describe('CpbConfigService', () => {
         expect(analytics?.children?.[0].path).toBe(
           '/menu/analytics/executive-report',
         );
+        const componentLab = menu.find((item) => item.id === 'component-lab');
+        expect(componentLab?.children?.map((item) => item.id)).toEqual([
+          'healthcare',
+          'banking',
+          'hospitality',
+          'media',
+          'embed-lab',
+        ]);
         done();
       });
+    });
+  });
+
+  it('resolves mixed iframe and Power BI widgets for the embed lab', (done) => {
+    service.load().subscribe(() => {
+      const page = service.resolvePageByMenuId('embed-lab');
+      expect(page?.widgets.map((widget) => widget.type)).toEqual([
+        'iframe',
+        'power-bi',
+      ]);
+      expect(page?.columns).toBe(2);
+      done();
     });
   });
 });

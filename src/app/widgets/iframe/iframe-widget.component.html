@@ -1,7 +1,7 @@
 <iframe
   [src]="safeUrl"
-  [title]="config.title"
-  [attr.sandbox]="config.sandbox ?? 'allow-scripts allow-same-origin'"
-  [attr.allow]="config.allow ?? 'fullscreen'"
+  [title]="config?.title ?? 'Embedded application'"
+  allow="fullscreen"
+  sandbox="allow-scripts allow-same-origin allow-forms"
   referrerpolicy="strict-origin-when-cross-origin"
 ></iframe>

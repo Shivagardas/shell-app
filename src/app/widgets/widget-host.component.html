@@ -14,7 +14,7 @@
     @switch (widget.type) {
       @case ('native') { <app-native-widget [config]="asNative(widget)" /> }
       @case ('mfe') { <app-mfe-widget [config]="asMfe(widget)" /> }
-      @case ('iframe') { <app-iframe-widget [config]="asIframe(widget)" /> }
+      @case ('iframe') { <app-iframe-widget [widgetConfig]="asIframe(widget)" /> }
       @case ('power-bi') { <app-power-bi-widget [config]="asPowerBi(widget)" /> }
     }
   </div>

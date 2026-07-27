@@ -1,5 +1,5 @@
 import { Component, Input } from '@angular/core';
-import { DomSanitizer } from '@angular/platform-browser';
+import { DomSanitizer, SafeResourceUrl } from '@angular/platform-browser';
 import { IframeWidgetConfig } from '../../core/models/shell-config';
 
 @Component({
@@ -9,11 +9,14 @@ import { IframeWidgetConfig } from '../../core/models/shell-config';
   styleUrl: './iframe-widget.component.css',
 })
 export class IframeWidgetComponent {
-  @Input({ required: true }) config!: IframeWidgetConfig;
+  config?: IframeWidgetConfig;
+  safeUrl?: SafeResourceUrl;
 
   constructor(private readonly sanitizer: DomSanitizer) {}
 
-  get safeUrl() {
-    return this.sanitizer.bypassSecurityTrustResourceUrl(this.config.url);
+  @Input({ required: true })
+  set widgetConfig(config: IframeWidgetConfig) {
+    this.config = config;
+    this.safeUrl = this.sanitizer.bypassSecurityTrustResourceUrl(config.url);
   }
 }
