@@ -37,6 +37,7 @@ export interface NativeWidgetConfig extends BaseWidgetConfig {
     | 'forms'
     | 'hospitality'
     | 'media'
+    | 'architecture'
     | 'admin';
 }
 

@@ -14,7 +14,7 @@ export const LAYOUT_CONFIGS: LayoutConfig[] = [
     menuId: 'overview',
     title: 'Workspace overview',
     eyebrow: 'Today, 27 July',
-    widgetIds: ['overview-kpis', 'recent-activity'],
+    widgetIds: ['overview-kpis', 'architecture-guide', 'recent-activity'],
     presentation: { columns: 1, gap: 18 },
   },
   {

@@ -17,6 +17,7 @@ describe('CpbConfigService', () => {
         expect(viewModel.page.layoutId).toBe('overview-layout');
         expect(viewModel.page.widgets.map((widget) => widget.id)).toEqual([
           'overview-kpis',
+          'architecture-guide',
           'recent-activity',
         ]);
         done();

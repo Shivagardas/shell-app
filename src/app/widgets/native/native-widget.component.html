@@ -31,6 +31,62 @@
       }
     </div>
   }
+  @case ('architecture') {
+    <div class="architecture-guide">
+      <section class="architecture-intro">
+        <div>
+          <span class="guide-label">PROJECT PURPOSE</span>
+          <h3>One shell, many independently delivered experiences</h3>
+          <p>
+            Nexus owns navigation, page layout, security boundaries, and runtime loading.
+            Feature teams own their components and deploy them on their own schedule.
+          </p>
+        </div>
+        <div class="ownership">
+          <span><strong>Shell team</strong><small>Navigation · layout · renderers</small></span>
+          <lucide-icon name="chevron-right" [size]="16" />
+          <span><strong>Configuration API</strong><small>Menus · layouts · widgets</small></span>
+          <lucide-icon name="chevron-right" [size]="16" />
+          <span><strong>Feature teams</strong><small>Remote modules · applications</small></span>
+        </div>
+      </section>
+
+      <section class="runtime-flow">
+        <div class="flow-step">
+          <span>01</span>
+          <div><strong>Resolve the page</strong><p>The URL supplies a menu ID. The shell joins that menu to a layout and its ordered widget IDs.</p></div>
+        </div>
+        <div class="flow-step">
+          <span>02</span>
+          <div><strong>Select a renderer</strong><p>Each widget type maps to a dedicated renderer for MFE, iframe, Power BI, HTML, or native content.</p></div>
+        </div>
+        <div class="flow-step">
+          <span>03</span>
+          <div><strong>Load at runtime</strong><p>Webpack remotes are fetched from their registered URL, initialized once, and receive API-defined inputs.</p></div>
+        </div>
+      </section>
+
+      <section class="renderer-reference">
+        <div class="renderer-heading">
+          <div><span class="guide-label">RENDERER REFERENCE</span><h3>Choose the boundary that matches the content</h3></div>
+          <code>WidgetConfig.type</code>
+        </div>
+        <div class="renderer-grid">
+          <article><lucide-icon name="blocks" [size]="18" /><strong>Webpack MFE</strong><p>Angular components or modules with shared dependencies and typed inputs.</p><small>Best for integrated product features</small></article>
+          <article><lucide-icon name="panels-top-left" [size]="18" /><strong>Iframe</strong><p>Separately hosted applications isolated by the shell sandbox policy.</p><small>Best for partner or legacy apps</small></article>
+          <article><lucide-icon name="file-chart-column" [size]="18" /><strong>Power BI</strong><p>Reports configured with an embed URL, report ID, and backend-issued token.</p><small>Best for managed analytics</small></article>
+          <article><lucide-icon name="code-2" [size]="18" /><strong>HTML & native</strong><p>Sanitized API content or components owned directly by the shell team.</p><small>Best for notices and shell utilities</small></article>
+        </div>
+      </section>
+
+      <section class="developer-path">
+        <strong>New developer path</strong>
+        <span><code>projects/enterprise-mfe</code> exposes working examples</span>
+        <span><code>/menu/admin</code> previews and registers configuration</span>
+        <span><code>npm run verify</code> protects every deployment</span>
+      </section>
+    </div>
+  }
   @case ('operations') {
     <div class="operations">
       <div class="health">

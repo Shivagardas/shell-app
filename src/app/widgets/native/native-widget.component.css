@@ -61,6 +61,38 @@
 
 .activity-item button:hover { background: #eef3f5; color: #263540; }
 
+.architecture-intro { min-height: 126px; display: grid; grid-template-columns: minmax(300px, 1fr) minmax(470px, 1.2fr); align-items: center; gap: 38px; border-bottom: 1px solid #e5eaed; }
+.guide-label { color: #187468; font-size: 9px; font-weight: 800; }
+.architecture-intro h3, .renderer-heading h3 { margin: 5px 0 7px; color: #20323c; font-size: 16px; }
+.architecture-intro p { max-width: 610px; margin: 0; color: #6d7b84; font-size: 11px; line-height: 1.55; }
+.ownership { display: grid; grid-template-columns: 1fr 18px 1fr 18px 1fr; align-items: center; gap: 7px; }
+.ownership strong, .ownership small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ownership strong { color: #2d3d46; font-size: 10px; }
+.ownership small { margin-top: 3px; color: #839098; font-size: 8px; }
+.ownership lucide-icon { color: #9ca7ad; }
+
+.runtime-flow { display: grid; grid-template-columns: repeat(3, 1fr); border-bottom: 1px solid #e5eaed; }
+.flow-step { min-height: 112px; display: grid; grid-template-columns: 30px 1fr; gap: 9px; align-content: center; padding: 15px 20px 15px 0; border-right: 1px solid #e5eaed; }
+.flow-step:not(:first-child) { padding-left: 20px; }
+.flow-step:last-child { border-right: 0; }
+.flow-step > span { width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; background: #e5f1ee; color: #12695e; font-size: 9px; font-weight: 800; }
+.flow-step strong { color: #2b3c45; }
+.flow-step p { margin: 5px 0 0; color: #77858e; font-size: 9px; line-height: 1.5; }
+
+.renderer-reference { padding: 18px 0 16px; }
+.renderer-heading { display: flex; justify-content: space-between; align-items: flex-start; }
+.renderer-heading code { padding: 5px 7px; border-radius: 4px; background: #edf2f3; color: #43615c; font-size: 9px; }
+.renderer-grid { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid #dde5e7; border-radius: 6px; overflow: hidden; }
+.renderer-grid article { min-height: 105px; padding: 13px; border-right: 1px solid #dde5e7; }
+.renderer-grid article:last-child { border-right: 0; }
+.renderer-grid lucide-icon { color: #24796d; }
+.renderer-grid strong { display: block; margin-top: 7px; color: #2b3c45; font-size: 10px; }
+.renderer-grid p { min-height: 39px; margin: 4px 0 7px; color: #74828b; font-size: 9px; line-height: 1.4; }
+.renderer-grid small { color: #197064; font-size: 8px; font-weight: 700; }
+.developer-path { min-height: 42px; display: flex; align-items: center; gap: 18px; padding: 0 11px; border-left: 3px solid #268174; background: #f1f7f5; color: #687780; font-size: 9px; }
+.developer-path > strong { flex: 0 0 auto; color: #24413d; font-size: 10px; }
+.developer-path code { color: #1d665c; font-size: 8px; }
+
 .operations {
   display: grid;
   grid-template-columns: minmax(220px, .75fr) 1.4fr;
@@ -332,12 +364,25 @@
   .media-rail { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .data-surface { overflow-x: auto; }
   .form-grid { grid-template-columns: repeat(2, 1fr); }
+  .architecture-intro { grid-template-columns: 1fr; gap: 16px; padding: 18px 0; }
+  .renderer-grid { grid-template-columns: repeat(2, 1fr); }
+  .renderer-grid article:nth-child(2) { border-right: 0; }
+  .renderer-grid article:nth-child(-n + 2) { border-bottom: 1px solid #dde5e7; }
+  .developer-path { align-items: flex-start; flex-direction: column; gap: 5px; padding: 10px; }
 }
 
 @media (max-width: 560px) {
   .care-summary { grid-template-columns: 1fr; }
   .care-summary > div { border-right: 0; border-bottom: 1px solid #e7ecee; }
   .care-summary > div:last-child { border-bottom: 0; }
+  .ownership { grid-template-columns: 1fr; }
+  .ownership lucide-icon { display: none; }
+  .runtime-flow { grid-template-columns: 1fr; }
+  .flow-step, .flow-step:not(:first-child) { padding: 14px 0; border-right: 0; border-bottom: 1px solid #e5eaed; }
+  .flow-step:last-child { border-bottom: 0; }
+  .renderer-grid { grid-template-columns: 1fr; }
+  .renderer-grid article { border-right: 0; border-bottom: 1px solid #dde5e7; }
+  .renderer-grid article:last-child { border-bottom: 0; }
   .hotel-grid { grid-template-columns: 1fr; }
   .hotel-card:last-child { display: block; }
   .featured-media { min-height: 260px; padding: 22px; }

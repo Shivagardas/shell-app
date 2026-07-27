@@ -9,6 +9,14 @@ export const WIDGET_CONFIGS: WidgetConfig[] = [
     view: 'admin',
     height: 860,
   },
+  {
+    id: 'architecture-guide',
+    title: 'How this application shell works',
+    description: 'A practical map of runtime configuration, rendering, and team ownership.',
+    type: 'native',
+    view: 'architecture',
+    height: 560,
+  },
   { id: 'overview-kpis', title: 'Operating pulse', type: 'native', view: 'overview', height: 218 },
   { id: 'recent-activity', title: 'Recent activity', type: 'native', view: 'activity', height: 350 },
   {

@@ -42,6 +42,9 @@ test.describe('shell navigation and runtime renderers', () => {
   test('renders the overview dashboard', async ({ page }) => {
     await openShell(page);
     await expect(page.getByText('12,480')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'One shell, many independently delivered experiences' }))
+      .toBeVisible();
+    await expect(page.getByText('Webpack MFE', { exact: true })).toBeVisible();
     await expect(page.getByText('Release 8.14 deployed')).toBeVisible();
   });
 
