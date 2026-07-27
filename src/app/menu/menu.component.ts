@@ -1,4 +1,4 @@
-import { Component, Input, output } from '@angular/core';
+import { Component, Input, OnChanges, output } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { MenuItem } from '../core/models/shell-config';
 
@@ -9,11 +9,19 @@ import { MenuItem } from '../core/models/shell-config';
   templateUrl: './menu.component.html',
   styleUrl: './menu.component.css',
 })
-export class MenuComponent {
+export class MenuComponent implements OnChanges {
   @Input({ required: true }) items: MenuItem[] = [];
   @Input({ required: true }) activePath = '';
   readonly navigate = output<string>();
-  readonly expanded = new Set<string>(['analytics', 'operations']);
+  readonly expanded = new Set<string>();
+
+  ngOnChanges(): void {
+    const activeParent = this.items.find((item) => this.hasActiveChild(item));
+    if (activeParent) {
+      this.expanded.clear();
+      this.expanded.add(activeParent.id);
+    }
+  }
 
   isActive(item: MenuItem): boolean {
     return this.activePath === item.path;
@@ -32,6 +40,11 @@ export class MenuComponent {
   }
 
   toggle(id: string): void {
-    this.expanded.has(id) ? this.expanded.delete(id) : this.expanded.add(id);
+    if (this.expanded.has(id)) {
+      this.expanded.delete(id);
+      return;
+    }
+    this.expanded.clear();
+    this.expanded.add(id);
   }
 }

@@ -21,7 +21,7 @@ async function selectComponentLabPage(page: Page, child: string): Promise<void> 
 async function openAdmin(page: Page): Promise<void> {
   await openShell(page);
   await page.getByRole('button', { name: 'MFE admin' }).click();
-  await expect(page.getByRole('heading', { name: 'Compose pages from runtime configuration' }))
+  await expect(page.getByRole('heading', { name: 'Manage menus and applications' }))
     .toBeVisible();
 }
 
@@ -90,6 +90,15 @@ test.describe('shell navigation and runtime renderers', () => {
 });
 
 test.describe('admin configuration console', () => {
+  test('opens Add application with the current menu selected', async ({ page }) => {
+    await openComponentLab(page, 'Enterprise UI');
+    await page.getByRole('button', { name: 'Add application' }).click();
+
+    await expect(page).toHaveURL(/\/menu\/admin\?mode=application&target=ui-patterns/);
+    await expect(page.getByRole('heading', { name: 'Manage menus and applications' })).toBeVisible();
+    await expect(page.getByLabel('Parent menu')).toHaveValue('ui-patterns');
+  });
+
   test('previews each externally configured renderer', async ({ page }) => {
     await openAdmin(page);
 
@@ -109,29 +118,29 @@ test.describe('admin configuration console', () => {
   test('creates, edits, attaches, and deletes an HTML widget', async ({ page }) => {
     await openAdmin(page);
     await page.getByRole('button', { name: 'HTML', exact: true }).click();
-    await page.getByLabel('Widget ID Required').fill('e2e-html-widget');
+    await page.getByLabel('Application ID Required').fill('e2e-html-widget');
     await page.getByLabel('Display title Required').fill('E2E notice');
-    await page.getByLabel('Destination page').selectOption('ui-patterns');
+    await page.getByLabel('Parent menu').selectOption('ui-patterns');
     await page.getByLabel('Trusted HTML Sanitized').fill(
       '<h2>E2E release notice</h2><p>Created through the admin console.</p>',
     );
-    await page.getByRole('button', { name: 'Publish widget' }).click();
+    await page.getByRole('button', { name: 'Add application' }).click();
 
     const createdRow = page.locator('.record-row').filter({ hasText: 'e2e-html-widget' });
     await expect(createdRow).toBeVisible();
-    await createdRow.getByRole('button', { name: 'Edit widget' }).click();
+    await createdRow.getByRole('button', { name: 'Edit application' }).click();
     await page.getByLabel('Display title Required').fill('E2E notice updated');
-    await page.getByRole('button', { name: 'Save widget' }).click();
+    await page.getByRole('button', { name: 'Save application' }).click();
     await expect(page.locator('.record-row').filter({ hasText: 'E2E notice updated' })).toBeVisible();
 
     const updatedRow = page.locator('.record-row').filter({ hasText: 'e2e-html-widget' });
-    await updatedRow.getByRole('button', { name: 'Delete widget' }).click();
+    await updatedRow.getByRole('button', { name: 'Delete application' }).click();
     await expect(page.locator('.record-row').filter({ hasText: 'e2e-html-widget' })).toHaveCount(0);
   });
 
   test('creates, edits, and deletes a child menu and layout', async ({ page }) => {
     await openAdmin(page);
-    await page.getByRole('tab', { name: 'Pages & menus' }).click();
+    await page.getByRole('tab', { name: 'Menus' }).click();
     await page.getByLabel('Menu ID Required').fill('e2e-page');
     await page.getByLabel('Navigation label Required').fill('E2E page');
     await page.getByLabel('Parent menu').selectOption('component-lab');

@@ -2,41 +2,41 @@
   <section class="registry-summary" aria-label="Architecture summary">
     <div>
       <span class="section-label">SHELL CONFIGURATION CONSOLE</span>
-      <h2>Compose pages from runtime configuration</h2>
-      <p>Create navigation, layouts, and widgets from one workspace. Every change updates the same menu, layout, and widget streams consumed by the shell.</p>
+      <h2>Manage menus and applications</h2>
+      <p>A menu creates a navigable page. Add one or more applications to that menu, then choose how each application is rendered by the shell.</p>
     </div>
     <div class="record-totals">
-      <div><strong>{{ config.menuConfigs.value.length }}</strong><span>Menu records</span></div>
+      <div><strong>{{ config.menuConfigs.value.length }}</strong><span>Menus</span></div>
       <div><strong>{{ config.layoutConfigs.value.length }}</strong><span>Layouts</span></div>
-      <div><strong>{{ config.widgetConfigs.value.length }}</strong><span>Widgets</span></div>
+      <div><strong>{{ config.widgetConfigs.value.length - 1 }}</strong><span>Applications</span></div>
     </div>
   </section>
 
   <div class="admin-tabs" role="tablist" aria-label="Configuration registry">
     <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'widgets'" [class.active]="activeTab() === 'widgets'" (click)="selectTab('widgets')">
-      <lucide-icon name="blocks" [size]="15" />Widgets
+      <lucide-icon name="blocks" [size]="15" />Applications
     </button>
     <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'menus'" [class.active]="activeTab() === 'menus'" (click)="selectTab('menus')">
-      <lucide-icon name="menu" [size]="15" />Pages & menus
+      <lucide-icon name="menu" [size]="15" />Menus
     </button>
   </div>
 
   @if (activeTab() === 'widgets') {
     <div class="registry-list">
       <div class="list-heading">
-        <div><span class="section-label">WIDGET REGISTRY</span><h3>Configured content</h3></div>
+        <div><span class="section-label">APPLICATION REGISTRY</span><h3>Applications attached to menus</h3></div>
         <span>{{ registeredWidgets.length }} records</span>
       </div>
       <div class="record-table widget-records">
-        <div class="record-row record-header"><span>Widget</span><span>Renderer</span><span>Page</span><span>Actions</span></div>
+        <div class="record-row record-header"><span>Application</span><span>Renderer</span><span>Menu</span><span>Actions</span></div>
         @for (record of registeredWidgets; track record.widget.id) {
           <div class="record-row">
             <span><strong>{{ record.widget.title }}</strong><small>{{ record.widget.id }}</small></span>
             <span class="type-badge">{{ record.widget.type }}</span>
             <span>{{ record.menuLabel }}</span>
             <span class="row-actions">
-              <button type="button" title="Edit widget" (click)="editWidget(record.widget, record.menuId)"><lucide-icon name="pencil" [size]="14" /></button>
-              <button type="button" class="danger" title="Delete widget" (click)="deleteWidget(record.widget.id)"><lucide-icon name="trash-2" [size]="14" /></button>
+              <button type="button" title="Edit application" (click)="editWidget(record.widget, record.menuId)"><lucide-icon name="pencil" [size]="14" /></button>
+              <button type="button" class="danger" title="Delete application" (click)="deleteWidget(record.widget.id)"><lucide-icon name="trash-2" [size]="14" /></button>
             </span>
           </div>
         }
@@ -44,13 +44,13 @@
     </div>
 
     <div class="admin-workspace">
-      <form class="registration-form" (ngSubmit)="validateAndPreview()">
+      <form id="application-form" class="registration-form" (ngSubmit)="validateAndPreview()">
         <div class="form-heading">
           <div>
-            <span class="section-label">{{ editingWidgetId() ? 'EDIT WIDGET' : 'ADD WIDGET' }}</span>
-            <h3>{{ editingWidgetId() ? 'Update renderer configuration' : 'Create a dynamic widget' }}</h3>
+            <span class="section-label">{{ editingWidgetId() ? 'EDIT APPLICATION' : 'ADD APPLICATION' }}</span>
+            <h3>{{ editingWidgetId() ? 'Update application configuration' : 'Attach an application to a menu' }}</h3>
           </div>
-          <button type="button" class="icon-action" title="New widget" (click)="resetWidget()"><lucide-icon name="plus" [size]="16" /></button>
+          <button type="button" class="icon-action" title="New application" (click)="resetWidget()"><lucide-icon name="plus" [size]="16" /></button>
         </div>
 
         <fieldset>
@@ -76,14 +76,14 @@
         }
 
         <div class="field-grid">
-          <label><span>Widget ID <em>Required</em></span><input name="widgetId" [(ngModel)]="widgetId" required /></label>
+          <label><span>Application ID <em>Required</em></span><input name="widgetId" [(ngModel)]="widgetId" required /></label>
           <label><span>Display title <em>Required</em></span><input name="title" [(ngModel)]="title" required /></label>
-          <label><span>Destination page</span>
+          <label><span>Parent menu</span>
             <select name="targetMenuId" [(ngModel)]="targetMenuId">
               @for (menu of targetMenus; track menu.id) { <option [value]="menu.id">{{ menu.label }}</option> }
             </select>
           </label>
-          <label><span>Widget height</span><input name="height" type="number" min="240" max="1200" step="10" [(ngModel)]="height" /></label>
+          <label><span>Application height</span><input name="height" type="number" min="240" max="1200" step="10" [(ngModel)]="height" /></label>
           <label class="wide"><span>Description</span><input name="description" [(ngModel)]="description" /></label>
 
           @switch (widgetType) {
@@ -125,7 +125,7 @@
         <div class="form-actions">
           <span><lucide-icon name="shield-check" [size]="15" />API-shaped runtime configuration</span>
           <button type="submit" class="secondary">Validate & preview</button>
-          <button type="button" class="primary" (click)="publish()"><lucide-icon name="save" [size]="15" />{{ editingWidgetId() ? 'Save widget' : 'Publish widget' }}</button>
+          <button type="button" class="primary" (click)="publish()"><lucide-icon name="save" [size]="15" />{{ editingWidgetId() ? 'Save application' : 'Add application' }}</button>
         </div>
       </form>
 
@@ -147,15 +147,15 @@
         } @else if (previewState() === 'idle') {
           <div class="empty-preview"><lucide-icon name="plug-zap" [size]="25" /><strong>Ready to render</strong><p>Validate this record to see how the shell will render it.</p></div>
         }
-        <div class="api-contract"><span>Universal widget contract</span><code>type + renderer config + inputs + layout</code><p>The host selects a renderer from the widget type; feature-specific code stays outside the shell.</p></div>
+        <div class="api-contract"><span>Application API contract</span><code>menu + type + renderer config + inputs</code><p>The shell stores this as a widget record, selects the renderer by type, and places it in the parent menu's layout.</p></div>
       </aside>
     </div>
   } @else {
     <div class="menu-workspace">
       <section class="registry-list menu-registry">
-        <div class="list-heading"><div><span class="section-label">NAVIGATION REGISTRY</span><h3>Pages and menus</h3></div><span>{{ config.menuConfigs.value.length }} records</span></div>
+        <div class="list-heading"><div><span class="section-label">MENU REGISTRY</span><h3>Parent menus and child menus</h3></div><span>{{ config.menuConfigs.value.length }} records</span></div>
         <div class="record-table menu-records">
-          <div class="record-row record-header"><span>Menu</span><span>Route</span><span>Widgets</span><span>Actions</span></div>
+          <div class="record-row record-header"><span>Menu</span><span>Route</span><span>Applications</span><span>Actions</span></div>
           @for (menu of config.menuConfigs.value; track menu.id) {
             <div class="record-row">
               <span><strong>{{ menu.label }}</strong><small>{{ menu.parentId ? 'Child of ' + menu.parentId : 'Top level' }}</small></span>
@@ -186,7 +186,7 @@
         </div>
         @if (error()) { <p class="status error"><lucide-icon name="triangle-alert" [size]="15" />{{ error() }}</p> }
         @if (message()) { <p class="status success"><lucide-icon name="circle-check" [size]="15" />{{ message() }}</p> }
-        <div class="form-actions"><span>Creates both menu and layout API records.</span><button type="submit" class="primary"><lucide-icon name="save" [size]="15" />{{ editingMenuId() ? 'Save changes' : 'Add menu' }}</button></div>
+        <div class="form-actions"><span>Creates the navigation and empty page layout. Applications can then be attached to it.</span><button type="submit" class="primary"><lucide-icon name="save" [size]="15" />{{ editingMenuId() ? 'Save changes' : 'Add menu' }}</button></div>
       </form>
     </div>
   }

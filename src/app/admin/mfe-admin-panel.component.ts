@@ -9,6 +9,7 @@ import {
   viewChild,
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
+import { ActivatedRoute } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import {
   HtmlWidgetConfig,
@@ -50,6 +51,7 @@ type AdminTab = 'widgets' | 'menus';
 })
 export class MfeAdminPanelComponent {
   readonly config = inject(CpbConfigService);
+  private readonly route = inject(ActivatedRoute);
   private readonly loader = inject(RemoteModuleLoaderService);
   private readonly environmentInjector = inject(EnvironmentInjector);
   private componentRef?: ComponentRef<unknown>;
@@ -118,6 +120,17 @@ export class MfeAdminPanelComponent {
   menuOrder = 60;
   menuTitle = '';
   menuColumns: 1 | 2 | 3 = 1;
+
+  constructor() {
+    const target = this.route.snapshot.queryParamMap.get('target');
+    if (
+      this.route.snapshot.queryParamMap.get('mode') === 'application' &&
+      target &&
+      this.targetMenus.some((menu) => menu.id === target)
+    ) {
+      this.targetMenuId = target;
+    }
+  }
 
   get targetMenus(): MenuConfig[] {
     return this.config.menuConfigs.value.filter((menu) =>
@@ -201,7 +214,9 @@ export class MfeAdminPanelComponent {
       this.error.set('The selected destination does not have a layout.');
       return;
     }
-    this.message.set(previousId ? 'Widget changes saved.' : 'Widget published to the selected page.');
+    this.message.set(
+      previousId ? 'Application changes saved.' : 'Application added to the selected menu.',
+    );
     this.editingWidgetId.set(widget.id);
   }
 
@@ -238,7 +253,7 @@ export class MfeAdminPanelComponent {
   deleteWidget(widgetId: string): void {
     this.config.deleteWidget(widgetId);
     if (this.editingWidgetId() === widgetId) this.resetWidget();
-    this.message.set('Widget removed from its layout and registry.');
+    this.message.set('Application removed from its menu and registry.');
   }
 
   resetWidget(): void {
@@ -286,7 +301,7 @@ export class MfeAdminPanelComponent {
       return;
     }
     this.editingMenuId.set(id);
-    this.message.set('Menu and page layout saved. It is available in navigation immediately.');
+    this.message.set('Menu saved. It is available in navigation and can now contain applications.');
   }
 
   editMenu(menu: MenuConfig): void {
@@ -309,7 +324,7 @@ export class MfeAdminPanelComponent {
     }
     this.config.deleteMenu(menuId);
     if (this.editingMenuId() === menuId) this.resetMenu();
-    this.message.set('Menu, child pages, layouts, and orphaned widgets were removed.');
+    this.message.set('Menu, child menus, layouts, and their unshared applications were removed.');
   }
 
   resetMenu(): void {

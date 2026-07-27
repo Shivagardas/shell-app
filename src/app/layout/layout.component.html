@@ -56,7 +56,9 @@
           <div><span>{{ model.page.eyebrow }}</span><h1>{{ model.page.title }}</h1></div>
           <div class="page-actions">
             <button type="button" class="secondary"><lucide-icon name="refresh-cw" [size]="15" />Refresh</button>
-            <button type="button" class="primary"><lucide-icon name="plus" [size]="16" />Add widget</button>
+            @if (model.page.path !== '/menu/admin') {
+              <button type="button" class="primary" (click)="addApplication()"><lucide-icon name="plus" [size]="16" />Add application</button>
+            }
           </div>
         </div>
 

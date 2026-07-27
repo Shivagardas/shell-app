@@ -22,4 +22,9 @@ export class LayoutComponent {
   @Input({ required: true }) model!: LayoutViewModel;
   readonly navigate = output<string>();
   readonly sidebarOpen = signal(false);
+
+  addApplication(): void {
+    const menuId = this.model.page.path.split('/').filter(Boolean).at(-1) ?? '';
+    this.navigate.emit(`/menu/admin?mode=application&target=${encodeURIComponent(menuId)}`);
+  }
 }
