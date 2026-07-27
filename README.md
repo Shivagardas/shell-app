@@ -18,10 +18,10 @@ enterprise domains:
 | `/menu/component-lab/hospitality` | Responsive image and content catalog | Native reusable component |
 | `/menu/component-lab/media` | OTT feature and content rails | Native reusable component |
 | `/menu/component-lab/embed-lab` | Claims portal and analytics report | iframe + Power BI |
+| `/menu/admin` | Register, validate, preview, and publish an exposed component | Runtime MFE registry |
 
-The Webpack previews remain useful without separate remote servers. Select
-**Connect live remote** to exercise the configured runtime loader when the
-example remote is available.
+The shell automatically loads Webpack remotes when they are available and uses
+the configured local demo view as an offline fallback.
 
 ## Run locally
 
@@ -81,6 +81,20 @@ LayoutConfig.widgetIds[] -> WidgetConfig.id
 
 Changing any config subject automatically rebuilds the dependent navigation and
 page streams.
+
+## Admin registry demo
+
+Open `/menu/admin` to demonstrate the client-facing onboarding workflow:
+
+1. Select an exposed component preset or enter another export.
+2. Register its `remoteEntry`, exposed module, component, inputs, and target page.
+3. Validate the JSON contract and load a live preview through the shared loader.
+4. Publish the widget into an existing layout and open the resulting page.
+
+The demo updates the in-memory mock API records through
+`CpbConfigService.registerWidget`. A production admin API would persist the same
+record, after which any compatible shell could consume it without importing the
+feature or adding a route.
 
 ## Dynamic routes
 
@@ -195,6 +209,7 @@ shell's iframe policy at runtime.
 
 ```text
 src/app/
+  admin/               # runtime MFE registration and preview experience
   config/              # menu, widget, and layout mock API records
   content-providers/   # shell page orchestration
   layout/              # responsive shell chrome

@@ -1,0 +1,147 @@
+<div class="admin-shell">
+  <section class="registry-summary" aria-label="Architecture summary">
+    <div>
+      <span class="section-label">RUNTIME REGISTRY</span>
+      <h2>One shell contract, independently deployed features</h2>
+      <p>Product teams publish Angular modules or components. The configuration API registers where they live and the shell resolves them at runtime.</p>
+    </div>
+    <ol class="flow">
+      <li><span>1</span><strong>Publish MFE</strong><small>Independent pipeline</small></li>
+      <li><span>2</span><strong>Register URL</strong><small>Configuration API</small></li>
+      <li><span>3</span><strong>Render anywhere</strong><small>Any compatible shell</small></li>
+    </ol>
+  </section>
+
+  <div class="admin-workspace">
+    <form class="registration-form" (ngSubmit)="validateAndPreview()">
+      <div class="form-heading">
+        <div>
+          <span class="section-label">NEW REGISTRATION</span>
+          <h3>Remote component contract</h3>
+        </div>
+        <button type="button" class="icon-action" title="Reset form" (click)="reset()">
+          <lucide-icon name="refresh-cw" [size]="16" />
+        </button>
+      </div>
+
+      <fieldset>
+        <legend>Start from an exposed component</legend>
+        <div class="preset-control">
+          @for (preset of presets; track preset.componentName) {
+            <button
+              type="button"
+              [class.active]="componentName === preset.componentName"
+              (click)="selectPreset(preset)"
+            >
+              {{ preset.label }}
+            </button>
+          }
+        </div>
+      </fieldset>
+
+      <div class="field-grid">
+        <label>
+          <span>Widget ID <em>Required</em></span>
+          <input name="widgetId" [(ngModel)]="widgetId" required />
+        </label>
+        <label>
+          <span>Display title <em>Required</em></span>
+          <input name="title" [(ngModel)]="title" required />
+        </label>
+        <label class="wide">
+          <span>Remote entry URL <em>Required</em></span>
+          <input name="remoteEntry" [(ngModel)]="remoteEntry" required />
+          <small>Production value is normally returned by GET /widgets.</small>
+        </label>
+        <label>
+          <span>Remote name</span>
+          <input name="remoteName" [(ngModel)]="remoteName" />
+        </label>
+        <label>
+          <span>Exposed module</span>
+          <input name="exposedModule" [(ngModel)]="exposedModule" />
+        </label>
+        <label>
+          <span>NgModule export</span>
+          <input name="moduleName" [(ngModel)]="moduleName" />
+        </label>
+        <label>
+          <span>Component export</span>
+          <input name="componentName" [(ngModel)]="componentName" />
+        </label>
+        <label>
+          <span>Destination page</span>
+          <select name="targetMenuId" [(ngModel)]="targetMenuId">
+            @for (menu of targetMenus(); track menu.id) {
+              <option [value]="menu.id">{{ menu.label }}</option>
+            }
+          </select>
+        </label>
+        <label>
+          <span>Widget height</span>
+          <input name="height" type="number" min="240" max="1200" step="10" [(ngModel)]="height" />
+        </label>
+        <label class="wide">
+          <span>Description</span>
+          <input name="description" [(ngModel)]="description" />
+        </label>
+        <label class="wide">
+          <span>Component inputs <em>JSON</em></span>
+          <textarea name="inputsJson" rows="6" [(ngModel)]="inputsJson" spellcheck="false"></textarea>
+        </label>
+      </div>
+
+      @if (error()) {
+        <p class="status error"><lucide-icon name="triangle-alert" [size]="15" />{{ error() }}</p>
+      }
+      @if (message()) {
+        <p class="status success"><lucide-icon name="circle-check" [size]="15" />{{ message() }}</p>
+      }
+
+      <div class="form-actions">
+        <span><lucide-icon name="shield-check" [size]="15" />Shared Angular dependencies are singleton-scoped.</span>
+        <button type="submit" class="secondary">Validate & preview</button>
+        <button type="button" class="primary" (click)="publish()">
+          <lucide-icon name="plus" [size]="15" />Publish to page
+        </button>
+      </div>
+    </form>
+
+    <aside class="preview-panel">
+      <div class="preview-heading">
+        <div>
+          <span class="section-label">LIVE SHELL PREVIEW</span>
+          <h3>Runtime result</h3>
+        </div>
+        <span class="environment">DEMO</span>
+      </div>
+
+      <div #previewHost class="remote-preview-host"></div>
+      @if (previewState() === 'loading') {
+        <div class="empty-preview">
+          <lucide-icon name="refresh-cw" [size]="25" />
+          <strong>Resolving remote export</strong>
+          <p>The shared loader is initializing the Webpack container and Angular share scope.</p>
+        </div>
+      } @else if (previewState() === 'error') {
+        <div class="empty-preview preview-error">
+          <lucide-icon name="triangle-alert" [size]="25" />
+          <strong>Preview could not load</strong>
+          <p>Review the remote URL, exposed module, and component export.</p>
+        </div>
+      } @else if (previewState() === 'idle') {
+        <div class="empty-preview">
+          <lucide-icon name="plug-zap" [size]="25" />
+          <strong>Ready to resolve</strong>
+          <p>Validate the registration to load the selected export through the same renderer used by every shell page.</p>
+        </div>
+      }
+
+      <div class="api-contract">
+        <span>Widget API contract</span>
+        <code>remoteEntry + exposedModule + componentName + inputs</code>
+        <p>No shell route, import, or redeployment is required when a compatible MFE is registered.</p>
+      </div>
+    </aside>
+  </div>
+</div>

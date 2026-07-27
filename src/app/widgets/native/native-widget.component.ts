@@ -1,11 +1,12 @@
 import { Component, Input } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
 import { NativeWidgetConfig } from '../../core/models/shell-config';
+import { MfeAdminPanelComponent } from '../../admin/mfe-admin-panel.component';
 
 @Component({
   selector: 'app-native-widget',
   standalone: true,
-  imports: [LucideAngularModule],
+  imports: [LucideAngularModule, MfeAdminPanelComponent],
   templateUrl: './native-widget.component.html',
   styleUrl: './native-widget.component.css',
 })

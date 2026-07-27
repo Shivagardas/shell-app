@@ -126,6 +126,22 @@ export class CpbConfigService {
     );
   }
 
+  registerWidget(menuId: string, widget: WidgetConfig): boolean {
+    const layout = this.layoutConfigs.value.find((item) => item.menuId === menuId);
+    if (!layout) return false;
+
+    const widgets = this.widgetConfigs.value.filter((item) => item.id !== widget.id);
+    this.widgetConfigs.next([...widgets, widget]);
+    this.layoutConfigs.next(
+      this.layoutConfigs.value.map((item) =>
+        item.id === layout.id
+          ? { ...item, widgetIds: [...item.widgetIds.filter((id) => id !== widget.id), widget.id] }
+          : item,
+      ),
+    );
+    return true;
+  }
+
   private menuPath(menu: MenuConfig): string {
     return menu.parentId
       ? `/menu/${menu.parentId}/${menu.id}`

@@ -1,6 +1,14 @@
 import { WidgetConfig } from '../core/models/shell-config';
 
 export const WIDGET_CONFIGS: WidgetConfig[] = [
+  {
+    id: 'mfe-admin',
+    title: 'Register a federated component',
+    description: 'Configure, validate, preview, and publish a Webpack remote without changing shell code.',
+    type: 'native',
+    view: 'admin',
+    height: 860,
+  },
   { id: 'overview-kpis', title: 'Operating pulse', type: 'native', view: 'overview', height: 218 },
   { id: 'recent-activity', title: 'Recent activity', type: 'native', view: 'activity', height: 350 },
   {

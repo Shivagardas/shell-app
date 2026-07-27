@@ -75,4 +75,11 @@ export const MENU_CONFIGS: MenuConfig[] = [
     icon: 'panels-top-left',
     order: 50,
   },
+  {
+    id: 'admin',
+    label: 'MFE admin',
+    icon: 'settings-2',
+    order: 50,
+    description: 'Register and publish runtime components',
+  },
 ];

@@ -44,8 +44,30 @@ describe('CpbConfigService', () => {
           'media',
           'embed-lab',
         ]);
+        expect(menu.find((item) => item.id === 'admin')?.path).toBe('/menu/admin');
         done();
       });
+    });
+  });
+
+  it('registers a runtime widget into an existing page layout', (done) => {
+    service.load().subscribe(() => {
+      const registered = service.registerWidget('ui-patterns', {
+        id: 'registered-demo',
+        title: 'Registered demo',
+        type: 'mfe',
+        remoteEntry: 'http://localhost:4201/remoteEntry.js',
+        remoteName: 'enterpriseUi',
+        exposedModule: './EnterpriseWidgetsModule',
+        moduleName: 'EnterpriseWidgetsModule',
+        componentName: 'DynamicTableComponent',
+      });
+
+      expect(registered).toBeTrue();
+      expect(service.resolvePageByMenuId('ui-patterns')?.widgets.at(-1)?.id).toBe(
+        'registered-demo',
+      );
+      done();
     });
   });
 

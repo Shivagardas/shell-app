@@ -1,4 +1,7 @@
 @switch (config.view) {
+  @case ('admin') {
+    <app-mfe-admin-panel />
+  }
   @case ('overview') {
     <div class="metric-grid">
       @for (metric of metrics; track metric.label) {

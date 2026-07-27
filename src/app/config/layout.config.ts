@@ -97,4 +97,12 @@ export const LAYOUT_CONFIGS: LayoutConfig[] = [
     widgetIds: ['claims-frame', 'powerbi-claims'],
     presentation: { columns: 2, gap: 18 },
   },
+  {
+    id: 'admin-layout',
+    menuId: 'admin',
+    title: 'Micro-frontend registry',
+    eyebrow: 'Administration / Runtime composition',
+    widgetIds: ['mfe-admin'],
+    presentation: { columns: 1, gap: 18 },
+  },
 ];

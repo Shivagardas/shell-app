@@ -36,7 +36,8 @@ export interface NativeWidgetConfig extends BaseWidgetConfig {
     | 'banking'
     | 'forms'
     | 'hospitality'
-    | 'media';
+    | 'media'
+    | 'admin';
 }
 
 export interface MfeWidgetConfig extends BaseWidgetConfig {
