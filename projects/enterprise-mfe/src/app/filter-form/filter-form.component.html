@@ -1,0 +1,38 @@
+<form (ngSubmit)="submit()">
+  <div class="form-heading">
+    <div>
+      <span>REMOTE FORM COMPONENT</span>
+      <h3>{{ title }}</h3>
+      <p>Fields and actions are supplied through component inputs.</p>
+    </div>
+    <button type="button" class="text-button" (click)="reset()">Reset</button>
+  </div>
+
+  <div class="field-grid">
+    @for (field of fields; track field.key) {
+      <label>
+        <span>{{ field.label }} @if (field.required) { <em>Required</em> }</span>
+        @if (field.type === 'select') {
+          <select [(ngModel)]="values[field.key]" [name]="field.key">
+            @for (option of field.options ?? []; track option) {
+              <option [value]="option">{{ option }}</option>
+            }
+          </select>
+        } @else {
+          <input
+            [(ngModel)]="values[field.key]"
+            [name]="field.key"
+            [type]="field.type"
+            [placeholder]="field.placeholder ?? ''"
+            [required]="field.required ?? false"
+          />
+        }
+      </label>
+    }
+  </div>
+
+  <div class="actions">
+    @if (submitted) { <span role="status">Search configuration submitted</span> }
+    <button type="submit">{{ submitLabel }}</button>
+  </div>
+</form>

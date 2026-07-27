@@ -1,0 +1,27 @@
+<section>
+  <div class="table-toolbar">
+    <div><span>REMOTE TABLE COMPONENT</span><h3>{{ title }}</h3></div>
+    <input [(ngModel)]="query" aria-label="Search table" placeholder="Search rows" />
+    <small>{{ visibleRows.length }} records</small>
+  </div>
+  <div class="table-scroll">
+    <div class="data-table" [style.--columns]="columns.length">
+      <div class="row heading">
+        @for (column of columns; track column.key) { <span>{{ column.label }}</span> }
+      </div>
+      @for (row of visibleRows; track $index) {
+        <div class="row">
+          @for (column of columns; track column.key) {
+            @if (column.type === 'currency') {
+              <strong>{{ row[column.key] | currency: currency }}</strong>
+            } @else if (column.type === 'status') {
+              <em [class]="status(row[column.key])">{{ status(row[column.key]) | titlecase }}</em>
+            } @else {
+              <span>{{ row[column.key] }}</span>
+            }
+          }
+        </div>
+      }
+    </div>
+  </div>
+</section>

@@ -1,4 +1,5 @@
 import {
+  AfterViewInit,
   Component,
   ComponentRef,
   EnvironmentInjector,
@@ -19,7 +20,7 @@ import { NativeWidgetComponent } from '../native/native-widget.component';
   templateUrl: './mfe-widget.component.html',
   styleUrl: './mfe-widget.component.css',
 })
-export class MfeWidgetComponent {
+export class MfeWidgetComponent implements AfterViewInit {
   @Input({ required: true }) config!: MfeWidgetConfig;
   readonly host = viewChild.required('host', { read: ViewContainerRef });
   state: 'idle' | 'loading' | 'loaded' | 'error' = 'idle';
@@ -40,6 +41,10 @@ export class MfeWidgetComponent {
     private readonly loader: RemoteModuleLoaderService,
     private readonly environmentInjector: EnvironmentInjector,
   ) {}
+
+  ngAfterViewInit(): void {
+    if (this.config.autoLoad !== false) void this.load();
+  }
 
   async load(): Promise<void> {
     this.state = 'loading';

@@ -13,7 +13,7 @@
     @if (state === 'error') {
       <div class="remote-note">
         <lucide-icon name="triangle-alert" [size]="14" />
-        Preview remains active because the example remote is offline.
+        {{ errorMessage }}
       </div>
     }
     <app-native-widget [config]="preview" />

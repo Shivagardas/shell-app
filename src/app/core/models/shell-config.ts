@@ -48,6 +48,7 @@ export interface MfeWidgetConfig extends BaseWidgetConfig {
   componentName: string;
   inputs?: Record<string, unknown>;
   demoView?: NativeWidgetConfig['view'];
+  autoLoad?: boolean;
 }
 
 export interface IframeWidgetConfig extends BaseWidgetConfig {

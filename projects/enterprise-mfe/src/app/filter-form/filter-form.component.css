@@ -1,0 +1,16 @@
+:host { display: block; height: 100%; color: #283842; font: 13px Inter, Arial, sans-serif; }
+form { padding: 0 18px 18px; }
+.form-heading { min-height: 82px; display: flex; align-items: center; justify-content: space-between; gap: 20px; border-bottom: 1px solid #e4eaed; }
+.form-heading span { color: #1d7668; font-size: 9px; font-weight: 800; }
+h3 { margin: 4px 0; font-size: 16px; }
+p { margin: 0; color: #77858f; font-size: 10px; }
+button { border-radius: 5px; cursor: pointer; font: inherit; font-weight: 750; }
+.text-button { border: 0; background: transparent; color: #52626d; font-size: 11px; }
+.field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; padding: 18px 0; }
+label { display: grid; gap: 6px; color: #4e5e68; font-size: 10px; font-weight: 700; }
+label em { margin-left: 5px; color: #a83b43; font-size: 8px; font-style: normal; }
+input, select { width: 100%; height: 37px; border: 1px solid #d4dde2; border-radius: 5px; background: white; padding: 0 10px; color: #263640; font: inherit; font-size: 11px; }
+.actions { min-height: 50px; display: flex; align-items: center; justify-content: flex-end; gap: 14px; border-top: 1px solid #e4eaed; }
+.actions span { margin-right: auto; color: #16705f; font-size: 10px; }
+.actions button { min-height: 35px; padding: 0 14px; border: 1px solid #0e6257; background: #116f63; color: white; font-size: 11px; }
+@media (max-width: 620px) { .field-grid { grid-template-columns: 1fr; } }

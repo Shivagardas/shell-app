@@ -1,0 +1,17 @@
+:host { display: block; height: 100%; color: #2b3b45; font: 12px Inter, Arial, sans-serif; }
+section { padding: 0 18px 18px; }
+.catalog-heading { min-height: 66px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid #e4eaed; }
+.catalog-heading span { color: #7455a3; font-size: 9px; font-weight: 800; }
+.catalog-heading h3 { margin: 4px 0 0; font-size: 15px; }
+.catalog-heading > small { color: #7c8992; }
+.catalog-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; padding-top: 16px; }
+article { overflow: hidden; border: 1px solid #dde5e8; border-radius: 7px; background: white; }
+img { width: 100%; aspect-ratio: 16 / 9; display: block; object-fit: cover; }
+.copy { padding: 13px; }
+.copy > span { color: #78858f; font-size: 9px; }
+h4 { margin: 4px 0 6px; font-size: 14px; }
+p { min-height: 45px; margin: 0 0 9px; color: #677681; font-size: 10px; line-height: 1.5; }
+.tags { display: flex; flex-wrap: wrap; gap: 5px; min-height: 23px; }
+.tags small { padding: 3px 6px; border-radius: 4px; background: #eef2f4; color: #53636d; font-size: 8px; }
+.copy strong { display: block; margin-top: 11px; font-size: 12px; }
+@media (max-width: 760px) { .catalog-grid { grid-template-columns: 1fr; } p { min-height: 0; } }

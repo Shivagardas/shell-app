@@ -1,0 +1,17 @@
+<section>
+  <div class="catalog-heading"><div><span>REMOTE CONTENT COMPONENT</span><h3>{{ title }}</h3></div><small>{{ items.length }} results</small></div>
+  <div class="catalog-grid">
+    @for (item of items; track item.id) {
+      <article>
+        <img [src]="item.image" [alt]="item.title" />
+        <div class="copy">
+          <span>{{ item.eyebrow }}</span>
+          <h4>{{ item.title }}</h4>
+          <p>{{ item.description }}</p>
+          <div class="tags">@for (tag of item.tags ?? []; track tag) { <small>{{ tag }}</small> }</div>
+          <strong>{{ item.meta }}</strong>
+        </div>
+      </article>
+    }
+  </div>
+</section>

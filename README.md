@@ -30,9 +30,16 @@ npm install
 npm start
 ```
 
-Open `http://localhost:4200`. All menu, layout, widget, MFE, iframe, and Power BI
-placeholder data is included in the repository; no backend is required for the
-demo.
+Open `http://localhost:4200`. This starts both the shell and the included
+Webpack remote:
+
+```text
+shell-app       http://localhost:4200
+enterprise-mfe  http://localhost:4201
+```
+
+All menu, layout, widget, iframe, and Power BI placeholder data is included in
+the repository; no backend is required for the demo.
 
 ## Configuration flow
 
@@ -148,6 +155,34 @@ creates the exported Angular component, and applies configured inputs.
 Remote records may also provide a `demoView`. It renders a representative local
 preview while a demo remote is offline; production environments can omit it.
 
+## Included Webpack remote
+
+`projects/enterprise-mfe` is a complete Angular remote application and component
+catalog. Its Webpack configuration exposes one module:
+
+```js
+exposes: {
+  './EnterpriseWidgetsModule':
+    './projects/enterprise-mfe/src/app/enterprise-widgets.module.ts'
+}
+```
+
+That module exports:
+
+```text
+FilterFormComponent
+DynamicTableComponent
+ContentCatalogComponent
+```
+
+The shell selects an export through `componentName` and supplies the configured
+`inputs`. For example, `DynamicTableComponent` renders banking transactions or
+a healthcare patient worklist from different `columns` and `rows`; the remote
+component code does not change.
+
+The remote can also run independently at `http://localhost:4201`, where it acts
+as a visual catalog for teams developing reusable components.
+
 ## Embed security
 
 The iframe renderer keeps `sandbox` and `allow` static in its template because
@@ -166,6 +201,9 @@ src/app/
   menu/                # nested navigation
   service/             # API adapter and central config store
   widgets/             # native, MFE, iframe, and Power BI renderers
+projects/enterprise-mfe/
+  src/app/              # exposed form, table, and content components
+  webpack.config.js     # EnterpriseWidgetsModule exposure
 ```
 
 ## Verification
