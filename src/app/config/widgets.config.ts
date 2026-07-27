@@ -7,7 +7,7 @@ export const WIDGET_CONFIGS: WidgetConfig[] = [
     description: 'Manage menus, layouts, and every supported widget renderer from one workspace.',
     type: 'native',
     view: 'admin',
-    height: 860,
+    height: 1780,
   },
   {
     id: 'architecture-guide',

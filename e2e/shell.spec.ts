@@ -21,7 +21,7 @@ async function selectComponentLabPage(page: Page, child: string): Promise<void> 
 async function openAdmin(page: Page): Promise<void> {
   await openShell(page);
   await page.getByRole('button', { name: 'MFE admin' }).click();
-  await expect(page.getByRole('heading', { name: 'Manage menus and applications' }))
+  await expect(page.getByRole('heading', { name: 'Application registry' }))
     .toBeVisible();
 }
 
@@ -127,7 +127,7 @@ test.describe('admin configuration console', () => {
     await page.getByRole('button', { name: 'Add application' }).click();
 
     await expect(page).toHaveURL(/\/menu\/admin\?mode=application&target=ui-patterns/);
-    await expect(page.getByRole('heading', { name: 'Manage menus and applications' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Application registry' })).toBeVisible();
     await expect(page.getByLabel('Parent menu')).toHaveValue('ui-patterns');
   });
 
@@ -164,18 +164,36 @@ test.describe('admin configuration console', () => {
     await page.getByLabel('Trusted HTML Sanitized').fill(
       '<h2>E2E release notice</h2><p>Created through the admin console.</p>',
     );
-    await page.getByRole('button', { name: 'Add application' }).click();
+    await page.getByRole('button', { name: 'Validate & preview' }).click();
+    await expect(page.getByText('"renderer": "html"')).toBeVisible();
+    await page.getByRole('button', { name: 'Publish application' }).click();
 
     const createdRow = page.locator('.record-row').filter({ hasText: 'e2e-html-widget' });
     await expect(createdRow).toBeVisible();
     await createdRow.getByRole('button', { name: 'Edit application' }).click();
     await page.getByLabel('Display title Required').fill('E2E notice updated');
-    await page.getByRole('button', { name: 'Save application' }).click();
+    await page.getByRole('button', { name: 'Validate & preview' }).click();
+    await page.getByRole('button', { name: 'Publish changes' }).click();
     await expect(page.locator('.record-row').filter({ hasText: 'E2E notice updated' })).toBeVisible();
 
     const updatedRow = page.locator('.record-row').filter({ hasText: 'e2e-html-widget' });
+    await updatedRow.getByRole('button', { name: 'Disable application' }).click();
+    await expect(updatedRow.getByText('disabled', { exact: true })).toBeVisible();
+    await updatedRow.getByRole('button', { name: 'Enable application' }).click();
+    await expect(updatedRow.getByText('published', { exact: true })).toBeVisible();
     await updatedRow.getByRole('button', { name: 'Delete application' }).click();
     await expect(page.locator('.record-row').filter({ hasText: 'e2e-html-widget' })).toHaveCount(0);
+  });
+
+  test('filters the application catalog by renderer and owner', async ({ page }) => {
+    await openAdmin(page);
+    await page.getByRole('button', { name: 'Webpack', exact: true }).click();
+    await expect(page.locator('.record-row').filter({ hasText: 'runtime-angular-mfe' })).toBeVisible();
+    await expect(page.locator('.record-row').filter({ hasText: 'runtime-react-mount' })).toHaveCount(0);
+
+    await page.getByRole('button', { name: 'All', exact: true }).click();
+    await page.getByLabel('Search applications').fill('operations');
+    await expect(page.locator('.record-row').filter({ hasText: 'runtime-react-mount' })).toBeVisible();
   });
 
   test('creates, edits, and deletes a child menu and layout', async ({ page }) => {

@@ -1,14 +1,14 @@
 <div class="admin-shell">
   <section class="registry-summary" aria-label="Architecture summary">
     <div>
-      <span class="section-label">SHELL CONFIGURATION CONSOLE</span>
-      <h2>Manage menus and applications</h2>
-      <p>A menu creates a navigable page. Add one or more applications to that menu, then choose how each application is rendered by the shell.</p>
+      <span class="section-label">NEXUS COMPOSITION CONTROL PLANE</span>
+      <h2>Application registry</h2>
+      <p>Register independently deployed UI capabilities, validate their runtime contracts, and publish them into API-defined enterprise pages.</p>
     </div>
     <div class="record-totals">
-      <div><strong>{{ config.menuConfigs.value.length }}</strong><span>Menus</span></div>
-      <div><strong>{{ config.layoutConfigs.value.length }}</strong><span>Layouts</span></div>
-      <div><strong>{{ config.widgetConfigs.value.length - 1 }}</strong><span>Applications</span></div>
+      <div><strong>{{ publishedCount }}</strong><span>Published</span></div>
+      <div><strong>{{ runtimeCount }}</strong><span>Runtime contracts</span></div>
+      <div><strong>{{ config.menuConfigs.value.length }}</strong><span>Composed pages</span></div>
     </div>
   </section>
 
@@ -24,17 +24,35 @@
   @if (activeTab() === 'widgets') {
     <div class="registry-list">
       <div class="list-heading">
-        <div><span class="section-label">APPLICATION REGISTRY</span><h3>Applications attached to menus</h3></div>
+        <div><span class="section-label">REMOTE CATALOG</span><h3>Registered applications and UI building blocks</h3></div>
         <span>{{ registeredWidgets.length }} records</span>
       </div>
+      <div class="catalog-toolbar">
+        <label>
+          <lucide-icon name="search" [size]="14" />
+          <input aria-label="Search applications" placeholder="Search name, owner, tag, or menu" [ngModel]="registryQuery()" (ngModelChange)="registryQuery.set($event)" />
+        </label>
+        <div class="filter-control" aria-label="Filter applications">
+          <button type="button" [class.active]="registryFilter() === 'all'" (click)="setRegistryFilter('all')">All</button>
+          <button type="button" [class.active]="registryFilter() === 'mfe'" (click)="setRegistryFilter('mfe')">Webpack</button>
+          <button type="button" [class.active]="registryFilter() === 'mount'" (click)="setRegistryFilter('mount')">Mount</button>
+          <button type="button" [class.active]="registryFilter() === 'published'" (click)="setRegistryFilter('published')">Published</button>
+          <button type="button" [class.active]="registryFilter() === 'disabled'" (click)="setRegistryFilter('disabled')">Disabled</button>
+        </div>
+      </div>
       <div class="record-table widget-records">
-        <div class="record-row record-header"><span>Application</span><span>Renderer</span><span>Menu</span><span>Actions</span></div>
+        <div class="record-row record-header"><span>Application</span><span>Contract</span><span>Owner / version</span><span>Page</span><span>Status</span><span>Actions</span></div>
         @for (record of registeredWidgets; track record.widget.id) {
           <div class="record-row">
             <span><strong>{{ record.widget.title }}</strong><small>{{ record.widget.id }}</small></span>
             <span class="type-badge">{{ record.widget.type }}</span>
+            <span><strong>{{ record.widget.owner ?? 'Platform experience' }}</strong><small>v{{ record.widget.version ?? '1.0.0' }}</small></span>
             <span>{{ record.menuLabel }}</span>
+            <span class="status-badge" [class.disabled]="widgetStatus(record.widget) === 'disabled'">{{ widgetStatus(record.widget) }}</span>
             <span class="row-actions">
+              <button type="button" [title]="widgetStatus(record.widget) === 'disabled' ? 'Enable application' : 'Disable application'" (click)="toggleWidget(record.widget, record.menuId)">
+                <lucide-icon [name]="widgetStatus(record.widget) === 'disabled' ? 'play' : 'x'" [size]="14" />
+              </button>
               <button type="button" title="Edit application" (click)="editWidget(record.widget, record.menuId)"><lucide-icon name="pencil" [size]="14" /></button>
               <button type="button" class="danger" title="Delete application" (click)="deleteWidget(record.widget.id)"><lucide-icon name="trash-2" [size]="14" /></button>
             </span>
@@ -72,6 +90,13 @@
                 <button type="button" [class.active]="componentName === preset.componentName" (click)="selectPreset(preset)">{{ preset.label }}</button>
               }
             </div>
+            @if (selectedPreset; as preset) {
+              <div class="preset-contract">
+                <div><span>Reusable capability</span><strong>{{ preset.label }}</strong></div>
+                <p>{{ preset.description }}</p>
+                <code>{{ preset.componentName }} · inputs control data, labels, actions, and presentation</code>
+              </div>
+            }
           </fieldset>
         }
 
@@ -84,6 +109,9 @@
             </select>
           </label>
           <label><span>Application height</span><input name="height" type="number" min="240" max="1200" step="10" [(ngModel)]="height" /></label>
+          <label><span>Owning team <em>Required</em></span><input name="owner" [(ngModel)]="owner" /></label>
+          <label><span>Contract version <em>Required</em></span><input name="version" [(ngModel)]="version" placeholder="1.0.0" /></label>
+          <label class="wide"><span>Discovery tags</span><input name="tags" [(ngModel)]="tags" placeholder="table, claims, operations" /></label>
           <label class="wide"><span>Description</span><input name="description" [(ngModel)]="description" /></label>
 
           @switch (widgetType) {
@@ -135,7 +163,7 @@
         <div class="form-actions">
           <span><lucide-icon name="shield-check" [size]="15" />API-shaped runtime configuration</span>
           <button type="submit" class="secondary">Validate & preview</button>
-          <button type="button" class="primary" (click)="publish()"><lucide-icon name="save" [size]="15" />{{ editingWidgetId() ? 'Save application' : 'Add application' }}</button>
+          <button type="button" class="primary" (click)="publish()"><lucide-icon name="save" [size]="15" />{{ editingWidgetId() ? 'Publish changes' : 'Publish application' }}</button>
         </div>
       </form>
 
@@ -159,7 +187,15 @@
         } @else if (previewState() === 'idle') {
           <div class="empty-preview"><lucide-icon name="plug-zap" [size]="25" /><strong>Ready to render</strong><p>Validate this record to see how the shell will render it.</p></div>
         }
-        <div class="api-contract"><span>Application API contract</span><code>menu + type + renderer config + inputs</code><p>The shell stores this as a widget record, selects the renderer by type, and places it in the parent menu's layout.</p></div>
+        <div class="api-contract">
+          <span>Application manifest</span>
+          @if (preview(); as manifestWidget) {
+            <pre>{{ manifest(manifestWidget) }}</pre>
+          } @else {
+            <code>identity + ownership + renderer + entry + inputs</code>
+          }
+          <p>This is the backend-shaped contract. The shell validates it, selects the renderer, and composes the published application into its assigned page.</p>
+        </div>
       </aside>
     </div>
   } @else {

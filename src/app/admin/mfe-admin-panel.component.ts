@@ -12,6 +12,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { LucideAngularModule } from 'lucide-angular';
 import {
+  ApplicationStatus,
   HtmlWidgetConfig,
   IframeWidgetConfig,
   MenuConfig,
@@ -39,6 +40,7 @@ interface ComponentPreset {
 }
 
 type AdminTab = 'widgets' | 'menus';
+type RegistryFilter = 'all' | WidgetType | ApplicationStatus;
 
 @Component({
   selector: 'app-mfe-admin-panel',
@@ -113,11 +115,18 @@ export class MfeAdminPanelComponent {
   readonly error = signal('');
   readonly editingWidgetId = signal<string | null>(null);
   readonly editingMenuId = signal<string | null>(null);
+  readonly registryQuery = signal('');
+  readonly registryFilter = signal<RegistryFilter>('all');
+  readonly validatedFingerprint = signal<string | null>(null);
 
   widgetType: WidgetType = 'mfe';
   widgetId = 'client-demo-table';
   title = 'Client account review';
   description = 'Registered from the admin API contract.';
+  owner = 'Platform experience';
+  version = '1.0.0';
+  tags = 'table, operations, reusable';
+  applicationStatus: ApplicationStatus = 'draft';
   targetMenuId = 'ui-patterns';
   height = 560;
   remoteEntry = 'http://localhost:4201/remoteEntry.js?v=enterprise-ui';
@@ -205,6 +214,8 @@ export class MfeAdminPanelComponent {
   }
 
   get registeredWidgets(): { widget: WidgetConfig; menuLabel: string; menuId: string }[] {
+    const query = this.registryQuery().trim().toLowerCase();
+    const filter = this.registryFilter();
     return this.config.widgetConfigs.value
       .filter((widget) => widget.id !== 'mfe-admin')
       .map((widget) => {
@@ -213,7 +224,42 @@ export class MfeAdminPanelComponent {
         );
         const menu = this.config.menuConfigs.value.find((item) => item.id === layout?.menuId);
         return { widget, menuLabel: menu?.label ?? 'Unassigned', menuId: menu?.id ?? '' };
+      })
+      .filter(({ widget, menuLabel }) => {
+        const status = widget.status ?? 'published';
+        const matchesFilter =
+          filter === 'all' || widget.type === filter || status === filter;
+        const haystack = [
+          widget.title,
+          widget.id,
+          widget.owner,
+          widget.type,
+          menuLabel,
+          ...(widget.tags ?? []),
+        ]
+          .filter(Boolean)
+          .join(' ')
+          .toLowerCase();
+        return matchesFilter && (!query || haystack.includes(query));
       });
+  }
+
+  get publishedCount(): number {
+    return this.config.widgetConfigs.value.filter(
+      (widget) => widget.id !== 'mfe-admin' && (widget.status ?? 'published') === 'published',
+    ).length;
+  }
+
+  get runtimeCount(): number {
+    return new Set(
+      this.config.widgetConfigs.value
+        .filter((widget) => widget.id !== 'mfe-admin')
+        .map((widget) => widget.type),
+    ).size;
+  }
+
+  get selectedPreset(): ComponentPreset | undefined {
+    return this.presets.find((preset) => preset.componentName === this.componentName);
   }
 
   selectTab(tab: AdminTab): void {
@@ -224,6 +270,14 @@ export class MfeAdminPanelComponent {
   selectWidgetType(type: WidgetType): void {
     this.widgetType = type;
     this.clearPreview();
+  }
+
+  setRegistryFilter(filter: RegistryFilter): void {
+    this.registryFilter.set(filter);
+  }
+
+  widgetStatus(widget: WidgetConfig): ApplicationStatus {
+    return widget.status ?? 'published';
   }
 
   selectPreset(preset: ComponentPreset): void {
@@ -242,6 +296,8 @@ export class MfeAdminPanelComponent {
 
     if (widget.type !== 'mfe') {
       this.previewState.set('loaded');
+      this.applicationStatus = 'validated';
+      this.validatedFingerprint.set(this.widgetFingerprint(widget));
       this.message.set('Configuration is valid. The selected renderer is shown in the preview.');
       return;
     }
@@ -260,6 +316,8 @@ export class MfeAdminPanelComponent {
         this.componentRef?.setInput(name, value),
       );
       this.previewState.set('loaded');
+      this.applicationStatus = 'validated';
+      this.validatedFingerprint.set(this.widgetFingerprint(widget));
       this.message.set('Configuration is valid. The Webpack export loaded through the shared runtime.');
     } catch (error) {
       this.previewState.set('error');
@@ -270,6 +328,11 @@ export class MfeAdminPanelComponent {
   publish(): void {
     const widget = this.buildWidget();
     if (!widget) return;
+    if (this.validatedFingerprint() !== this.widgetFingerprint(widget)) {
+      this.error.set('Validate this exact configuration before publishing it.');
+      return;
+    }
+    widget.status = 'published';
     const previousId = this.editingWidgetId();
     if (previousId && previousId !== widget.id) this.config.deleteWidget(previousId);
     if (!this.config.registerWidget(this.targetMenuId, widget)) {
@@ -277,7 +340,7 @@ export class MfeAdminPanelComponent {
       return;
     }
     this.message.set(
-      previousId ? 'Application changes saved.' : 'Application added to the selected menu.',
+      previousId ? 'Application changes published.' : 'Application published to the selected menu.',
     );
     this.editingWidgetId.set(widget.id);
   }
@@ -289,6 +352,10 @@ export class MfeAdminPanelComponent {
     this.widgetId = widget.id;
     this.title = widget.title;
     this.description = widget.description ?? '';
+    this.owner = widget.owner ?? 'Platform experience';
+    this.version = widget.version ?? '1.0.0';
+    this.tags = (widget.tags ?? []).join(', ');
+    this.applicationStatus = widget.status ?? 'published';
     this.height = widget.height ?? 500;
     this.targetMenuId = menuId || this.targetMenuId;
     if (widget.type === 'mfe') {
@@ -320,6 +387,17 @@ export class MfeAdminPanelComponent {
     this.clearPreview();
   }
 
+  toggleWidget(widget: WidgetConfig, menuId: string): void {
+    const nextStatus: ApplicationStatus =
+      (widget.status ?? 'published') === 'disabled' ? 'published' : 'disabled';
+    this.config.registerWidget(menuId, { ...widget, status: nextStatus });
+    this.message.set(
+      nextStatus === 'disabled'
+        ? 'Application disabled. It remains registered but no longer renders.'
+        : 'Application enabled and published to its assigned page.',
+    );
+  }
+
   deleteWidget(widgetId: string): void {
     this.config.deleteWidget(widgetId);
     if (this.editingWidgetId() === widgetId) this.resetWidget();
@@ -332,6 +410,10 @@ export class MfeAdminPanelComponent {
     this.widgetId = 'client-demo-table';
     this.title = 'Client account review';
     this.description = 'Registered from the admin API contract.';
+    this.owner = 'Platform experience';
+    this.version = '1.0.0';
+    this.tags = 'table, operations, reusable';
+    this.applicationStatus = 'draft';
     this.targetMenuId = 'ui-patterns';
     this.height = 560;
     this.remoteEntry = 'http://localhost:4201/remoteEntry.js?v=enterprise-ui';
@@ -434,6 +516,13 @@ export class MfeAdminPanelComponent {
       title: this.title.trim(),
       description: this.description.trim(),
       height: this.height,
+      status: this.applicationStatus,
+      owner: this.owner.trim() || 'Unassigned',
+      version: this.version.trim() || '1.0.0',
+      tags: this.tags
+        .split(',')
+        .map((tag) => tag.trim())
+        .filter(Boolean),
     };
     if (!base.id || !base.title || !this.targetMenuId) {
       this.error.set('Widget ID, title, and destination page are required.');
@@ -532,11 +621,52 @@ export class MfeAdminPanelComponent {
     this.preview.set(null);
     this.previewHost().clear();
     this.previewState.set('idle');
+    this.validatedFingerprint.set(null);
     this.clearStatus();
   }
 
   private clearStatus(): void {
     this.message.set('');
     this.error.set('');
+  }
+
+  manifest(widget: WidgetConfig): string {
+    const common = {
+      id: widget.id,
+      renderer: widget.type,
+      version: widget.version ?? '1.0.0',
+      owner: widget.owner ?? 'Unassigned',
+      status: widget.status ?? 'published',
+    };
+    if (widget.type === 'mfe') {
+      return JSON.stringify(
+        {
+          ...common,
+          entryUrl: widget.remoteEntry,
+          exposure: widget.exposedModule,
+          export: widget.componentName,
+          inputs: widget.inputs ?? {},
+        },
+        null,
+        2,
+      );
+    }
+    if (widget.type === 'mount') {
+      return JSON.stringify(
+        {
+          ...common,
+          entryUrl: widget.scriptUrl,
+          globalName: widget.globalName,
+          inputs: widget.properties ?? {},
+        },
+        null,
+        2,
+      );
+    }
+    return JSON.stringify(common, null, 2);
+  }
+
+  private widgetFingerprint(widget: WidgetConfig): string {
+    return JSON.stringify({ ...widget, status: undefined });
   }
 }

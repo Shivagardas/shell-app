@@ -269,7 +269,11 @@ export class CpbConfigService {
       gap: layout.presentation.gap,
       widgets: layout.widgetIds
         .map((widgetId) => widgetsById.get(widgetId))
-        .filter((widget): widget is WidgetConfig => widget !== undefined),
+        .filter(
+          (widget): widget is WidgetConfig =>
+            widget !== undefined &&
+            (widget.status === undefined || widget.status === 'published'),
+        ),
     };
   }
 }

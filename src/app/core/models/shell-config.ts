@@ -7,6 +7,8 @@ export type WidgetType =
   | 'power-bi'
   | 'html';
 
+export type ApplicationStatus = 'draft' | 'validated' | 'published' | 'disabled';
+
 export interface ShellSettings {
   appName: string;
   environment: string;
@@ -30,6 +32,10 @@ interface BaseWidgetConfig {
   type: WidgetType;
   description?: string;
   height?: number;
+  status?: ApplicationStatus;
+  owner?: string;
+  version?: string;
+  tags?: string[];
 }
 
 export interface NativeWidgetConfig extends BaseWidgetConfig {

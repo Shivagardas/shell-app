@@ -120,6 +120,8 @@ aside {
 }
 
 .topbar {
+  min-width: 0;
+  box-sizing: border-box;
   position: sticky;
   top: 0;
   z-index: 10;
@@ -133,6 +135,7 @@ aside {
 }
 
 .search {
+  min-width: 0;
   width: min(360px, 40vw);
   min-height: 34px;
   display: grid;

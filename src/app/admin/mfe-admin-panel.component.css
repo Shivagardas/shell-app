@@ -1,6 +1,6 @@
 :host { display: block; }
 
-.admin-shell { display: grid; gap: 0; }
+.admin-shell { min-width: 0; display: grid; gap: 0; }
 
 .registry-summary {
   min-height: 144px;
@@ -55,15 +55,63 @@
 
 .admin-tabs button.active { border-bottom-color: #167568; color: #125f55; }
 
-.registry-list { padding: 22px 4px; border-bottom: 1px solid #e2e8ea; }
+.registry-list { min-width: 0; padding: 22px 4px; border-bottom: 1px solid #e2e8ea; }
 .list-heading { min-height: 44px; display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .list-heading h3 { margin: 4px 0 0; color: #22343e; font-size: 15px; }
 .list-heading > span { color: #829099; font-size: 10px; }
 
-.record-table { border: 1px solid #dce4e7; border-radius: 6px; overflow: hidden; }
+.catalog-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin: 4px 0 12px;
+}
+
+.catalog-toolbar > label {
+  width: min(360px, 100%);
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 0 10px;
+  border: 1px solid #d5dee2;
+  border-radius: 5px;
+  color: #718089;
+}
+
+.catalog-toolbar input {
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  outline: 0;
+  color: #263943;
+  font: inherit;
+  font-size: 10px;
+}
+
+.filter-control { display: flex; border: 1px solid #d5dee2; border-radius: 5px; overflow: hidden; }
+.filter-control button {
+  min-height: 32px;
+  padding: 0 10px;
+  border: 0;
+  border-right: 1px solid #d5dee2;
+  background: #fff;
+  color: #66757e;
+  cursor: pointer;
+  font: inherit;
+  font-size: 9px;
+  font-weight: 700;
+}
+.filter-control button:last-child { border-right: 0; }
+.filter-control button.active { background: #e4f0ed; color: #0d665a; }
+
+.record-table { width: 100%; max-width: 100%; min-width: 0; border: 1px solid #dce4e7; border-radius: 6px; overflow: hidden; box-sizing: border-box; }
+.widget-records { max-height: 350px; overflow: auto; }
+.widget-records .record-header { position: sticky; top: 0; z-index: 1; }
 .record-row { min-height: 48px; display: grid; align-items: center; gap: 14px; padding: 7px 12px; border-bottom: 1px solid #e5eaec; color: #596872; font-size: 10px; }
 .record-row:last-child { border-bottom: 0; }
-.widget-records .record-row { grid-template-columns: minmax(180px, 1.5fr) .6fr minmax(100px, .8fr) 70px; }
+.widget-records .record-row { grid-template-columns: minmax(150px, 1.4fr) 72px minmax(110px, .8fr) minmax(90px, .7fr) 64px 98px; }
 .menu-records .record-row { grid-template-columns: minmax(150px, 1fr) minmax(190px, 1.3fr) 65px 70px; }
 .record-row > span { min-width: 0; }
 .record-row strong, .record-row small { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -71,6 +119,8 @@
 .record-row small { margin-top: 3px; color: #89949b; font-size: 9px; }
 .record-header { min-height: 34px; background: #f6f8f9; color: #7c8992; font-size: 8px; font-weight: 800; text-transform: uppercase; }
 .type-badge { width: max-content; padding: 3px 6px; border-radius: 4px; background: #e7f1ef; color: #176b60; font-size: 8px; font-weight: 800; text-transform: uppercase; }
+.status-badge { width: max-content; padding: 3px 6px; border-radius: 4px; background: #e8f3ed; color: #26714f; font-size: 8px; font-weight: 800; text-transform: uppercase; }
+.status-badge.disabled { background: #edf0f2; color: #7a858c; }
 .record-row code { overflow: hidden; color: #5a6a73; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
 .row-actions { display: flex; justify-content: flex-end; gap: 3px; }
 .row-actions button { width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 4px; background: transparent; color: #687780; cursor: pointer; }
@@ -99,6 +149,20 @@ legend { margin-bottom: 7px; color: #687680; font-size: 10px; font-weight: 700; 
 .preset-control button { min-height: 34px; border: 0; border-right: 1px solid #d5dee2; background: #f8fafb; color: #596872; cursor: pointer; font: inherit; font-size: 10px; font-weight: 700; }
 .preset-control button:last-child { border-right: 0; }
 .preset-control button.active { background: #e3f0ed; color: #0c665a; box-shadow: inset 0 -2px #167568; }
+.preset-contract {
+  display: grid;
+  grid-template-columns: 130px 1fr;
+  gap: 5px 14px;
+  margin-top: 9px;
+  padding: 11px 12px;
+  border-left: 3px solid #2b887b;
+  background: #f3f7f7;
+}
+.preset-contract div { display: grid; gap: 2px; }
+.preset-contract span { color: #829098; font-size: 8px; font-weight: 800; text-transform: uppercase; }
+.preset-contract strong { color: #29414a; font-size: 10px; }
+.preset-contract p { margin: 0; color: #65747c; font-size: 9px; line-height: 1.45; }
+.preset-contract code { grid-column: 1 / -1; color: #25645b; font-size: 8px; }
 
 .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 13px 14px; }
 .field-grid label { min-width: 0; display: grid; gap: 5px; color: #52616b; font-size: 10px; font-weight: 700; }
@@ -137,6 +201,7 @@ legend { margin-bottom: 7px; color: #687680; font-size: 10px; font-weight: 700; 
 .api-contract { margin-top: 18px; padding-top: 16px; border-top: 1px solid #e2e8ea; }
 .api-contract span { display: block; margin-bottom: 7px; color: #6e7d86; font-size: 9px; font-weight: 750; text-transform: uppercase; }
 .api-contract code { display: block; overflow: hidden; padding: 9px; border-radius: 4px; background: #edf2f3; color: #32534e; font-size: 9px; text-overflow: ellipsis; white-space: nowrap; }
+.api-contract pre { max-height: 220px; margin: 0; overflow: auto; padding: 12px; border-radius: 5px; background: #172a30; color: #d9eee8; font-size: 9px; line-height: 1.55; white-space: pre-wrap; }
 .api-contract p { margin: 9px 0 0; color: #7d8991; font-size: 9px; line-height: 1.5; }
 
 .menu-workspace {
@@ -159,6 +224,8 @@ legend { margin-bottom: 7px; color: #687680; font-size: 10px; font-weight: 700; 
 }
 
 @media (max-width: 620px) {
+  .catalog-toolbar { align-items: stretch; flex-direction: column; }
+  .filter-control { overflow-x: auto; }
   .field-grid { grid-template-columns: 1fr; }
   .field-grid label.wide { grid-column: auto; }
   .preset-control { grid-template-columns: 1fr; }

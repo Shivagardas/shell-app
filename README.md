@@ -25,6 +25,18 @@ The same shell can therefore compose:
 After the shell and configuration contract are established, onboarding another
 compatible MFE is primarily a registration task rather than a shell release.
 
+The platform deliberately separates two responsibilities:
+
+- A reusable UI SDK supplies tables, forms, filters, pagination, charts, billing
+  summaries, content catalogs, and shared design tokens to feature teams.
+- The shell composes independently deployed applications that use those blocks.
+  It does not duplicate their feature code.
+
+Each application record includes its runtime contract, owning team, semantic
+version, discovery tags, inputs, destination page, and lifecycle status. The
+demo control plane follows `draft -> validated -> published`, with published
+applications able to be disabled without deleting their registration.
+
 ```mermaid
 flowchart LR
   Team["Feature team"] -->|deploys| Remote["MFE remoteEntry.js"]
@@ -65,12 +77,27 @@ the configured local demo view as an offline fallback.
 3. Choose a table, filter form, content catalog, insight chart, or billing summary.
 4. Keep the included `enterpriseUi` remote values and edit the JSON inputs.
 5. Select **Validate & preview** to load the real remote export.
-6. Choose a destination and select **Publish to page**.
-7. The shell updates its configuration and opens the page with the new widget.
+6. Review the generated application manifest.
+7. Choose a destination and select **Publish application**.
+8. Disable, re-enable, edit, or delete the record from the registry.
 
 This demo writes to the in-memory configuration store. Refreshing the browser
-restores the repository defaults. In production, the publish action would call
-the organization's widget and layout APIs.
+restores the repository defaults. In production, validation and publish actions
+would call the organization's application-registry, layout, authorization, and
+audit APIs.
+
+## Application lifecycle
+
+The admin workspace is a demonstration control plane:
+
+```text
+Register contract -> Validate remote -> Preview -> Publish -> Disable/enable -> Edit/archive
+```
+
+Only records with `status: "published"` are composed into pages. A disabled
+application remains registered and assigned to its menu but is omitted from the
+resolved page until it is enabled again. This models a production kill switch
+without pretending the in-memory demo is a durable backend.
 
 ## Run locally
 
