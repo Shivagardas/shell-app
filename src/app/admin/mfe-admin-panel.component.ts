@@ -1,7 +1,6 @@
 import {
   Component,
   ComponentRef,
-  computed,
   EnvironmentInjector,
   inject,
   signal,
@@ -11,9 +10,21 @@ import {
 } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { LucideAngularModule } from 'lucide-angular';
-import { MfeWidgetConfig } from '../core/models/shell-config';
+import {
+  HtmlWidgetConfig,
+  IframeWidgetConfig,
+  MenuConfig,
+  MfeWidgetConfig,
+  NativeWidgetConfig,
+  PowerBiWidgetConfig,
+  WidgetConfig,
+  WidgetType,
+} from '../core/models/shell-config';
 import { RemoteModuleLoaderService } from '../core/services/remote-module-loader.service';
 import { CpbConfigService } from '../service/cpb-config.service';
+import { HtmlWidgetComponent } from '../widgets/html/html-widget.component';
+import { IframeWidgetComponent } from '../widgets/iframe/iframe-widget.component';
+import { PowerBiWidgetComponent } from '../widgets/power-bi/power-bi-widget.component';
 
 interface ComponentPreset {
   label: string;
@@ -22,19 +33,35 @@ interface ComponentPreset {
   inputs: Record<string, unknown>;
 }
 
+type AdminTab = 'widgets' | 'menus';
+
 @Component({
   selector: 'app-mfe-admin-panel',
   standalone: true,
-  imports: [FormsModule, LucideAngularModule],
+  imports: [
+    FormsModule,
+    LucideAngularModule,
+    HtmlWidgetComponent,
+    IframeWidgetComponent,
+    PowerBiWidgetComponent,
+  ],
   templateUrl: './mfe-admin-panel.component.html',
   styleUrl: './mfe-admin-panel.component.css',
 })
 export class MfeAdminPanelComponent {
-  private readonly config = inject(CpbConfigService);
+  readonly config = inject(CpbConfigService);
   private readonly loader = inject(RemoteModuleLoaderService);
   private readonly environmentInjector = inject(EnvironmentInjector);
   private componentRef?: ComponentRef<unknown>;
   readonly previewHost = viewChild.required('previewHost', { read: ViewContainerRef });
+
+  readonly widgetTypes: { type: WidgetType; label: string; icon: string }[] = [
+    { type: 'mfe', label: 'Webpack MFE', icon: 'blocks' },
+    { type: 'iframe', label: 'Iframe', icon: 'panels-top-left' },
+    { type: 'power-bi', label: 'Power BI', icon: 'file-chart-column' },
+    { type: 'html', label: 'HTML', icon: 'code-2' },
+    { type: 'native', label: 'Native', icon: 'component' },
+  ];
 
   readonly presets: ComponentPreset[] = [
     {
@@ -57,44 +84,93 @@ export class MfeAdminPanelComponent {
     },
   ];
 
-  readonly targetMenus = computed(() =>
-    this.config.menuConfigs.value.filter((menu) =>
-      this.config.layoutConfigs.value.some((layout) => layout.menuId === menu.id),
-    ),
-  );
+  readonly activeTab = signal<AdminTab>('widgets');
+  readonly preview = signal<WidgetConfig | null>(null);
+  readonly previewState = signal<'idle' | 'loading' | 'loaded' | 'error'>('idle');
+  readonly message = signal('');
+  readonly error = signal('');
+  readonly editingWidgetId = signal<string | null>(null);
+  readonly editingMenuId = signal<string | null>(null);
 
+  widgetType: WidgetType = 'mfe';
   widgetId = 'client-demo-table';
   title = 'Client account review';
   description = 'Registered from the admin API contract.';
+  targetMenuId = 'ui-patterns';
+  height = 560;
   remoteEntry = 'http://localhost:4201/remoteEntry.js?v=enterprise-ui';
   remoteName = 'enterpriseUi';
   exposedModule = './EnterpriseWidgetsModule';
   moduleName = 'EnterpriseWidgetsModule';
   componentName = 'DynamicTableComponent';
-  targetMenuId = 'ui-patterns';
-  height = 560;
   inputsJson = JSON.stringify(this.presets[0].inputs, null, 2);
+  iframeUrl = 'embeds/claims-workbench.html';
+  powerBiUrl = 'https://app.powerbi.com/reportEmbed';
+  reportId = 'client-report-demo';
+  accessToken = '';
+  htmlContent = '<h2>API content</h2><p>This trusted HTML is supplied by the widget record.</p>';
+  nativeView: NativeWidgetConfig['view'] = 'overview';
 
-  readonly preview = signal<MfeWidgetConfig | null>(null);
-  readonly previewState = signal<'idle' | 'loading' | 'loaded' | 'error'>('idle');
-  readonly message = signal('');
-  readonly error = signal('');
+  menuId = '';
+  menuLabel = '';
+  menuIcon = 'component';
+  menuParentId = '';
+  menuOrder = 60;
+  menuTitle = '';
+  menuColumns: 1 | 2 | 3 = 1;
+
+  get targetMenus(): MenuConfig[] {
+    return this.config.menuConfigs.value.filter((menu) =>
+      this.config.layoutConfigs.value.some((layout) => layout.menuId === menu.id),
+    );
+  }
+
+  get rootMenus(): MenuConfig[] {
+    return this.config.menuConfigs.value.filter((menu) => !menu.parentId && menu.id !== this.menuId);
+  }
+
+  get registeredWidgets(): { widget: WidgetConfig; menuLabel: string; menuId: string }[] {
+    return this.config.widgetConfigs.value
+      .filter((widget) => widget.id !== 'mfe-admin')
+      .map((widget) => {
+        const layout = this.config.layoutConfigs.value.find((item) =>
+          item.widgetIds.includes(widget.id),
+        );
+        const menu = this.config.menuConfigs.value.find((item) => item.id === layout?.menuId);
+        return { widget, menuLabel: menu?.label ?? 'Unassigned', menuId: menu?.id ?? '' };
+      });
+  }
+
+  selectTab(tab: AdminTab): void {
+    this.activeTab.set(tab);
+    this.clearStatus();
+  }
+
+  selectWidgetType(type: WidgetType): void {
+    this.widgetType = type;
+    this.clearPreview();
+  }
 
   selectPreset(preset: ComponentPreset): void {
     this.componentName = preset.componentName;
     this.title = preset.label;
     this.description = preset.description;
     this.inputsJson = JSON.stringify(preset.inputs, null, 2);
-    this.preview.set(null);
-    this.previewHost().clear();
-    this.previewState.set('idle');
-    this.clearStatus();
+    this.clearPreview();
   }
 
   async validateAndPreview(): Promise<void> {
     const widget = this.buildWidget();
     if (!widget) return;
     this.preview.set(widget);
+    this.previewHost().clear();
+
+    if (widget.type !== 'mfe') {
+      this.previewState.set('loaded');
+      this.message.set('Configuration is valid. The selected renderer is shown in the preview.');
+      return;
+    }
+
     this.previewState.set('loading');
     try {
       const exports = await this.loader.load(widget);
@@ -102,16 +178,14 @@ export class MfeAdminPanelComponent {
       if (typeof component !== 'function') {
         throw new Error(`Export "${widget.componentName}" was not found.`);
       }
-      const host = this.previewHost();
-      host.clear();
-      this.componentRef = host.createComponent(component as Type<unknown>, {
+      this.componentRef = this.previewHost().createComponent(component as Type<unknown>, {
         environmentInjector: this.environmentInjector,
       });
       Object.entries(widget.inputs ?? {}).forEach(([name, value]) =>
         this.componentRef?.setInput(name, value),
       );
       this.previewState.set('loaded');
-      this.message.set('Configuration is valid. The shell loaded this preview through the runtime renderer.');
+      this.message.set('Configuration is valid. The Webpack export loaded through the shared runtime.');
     } catch (error) {
       this.previewState.set('error');
       this.error.set(error instanceof Error ? error.message : 'The remote component could not be loaded.');
@@ -121,68 +195,213 @@ export class MfeAdminPanelComponent {
   publish(): void {
     const widget = this.buildWidget();
     if (!widget) return;
+    const previousId = this.editingWidgetId();
+    if (previousId && previousId !== widget.id) this.config.deleteWidget(previousId);
     if (!this.config.registerWidget(this.targetMenuId, widget)) {
       this.error.set('The selected destination does not have a layout.');
       return;
     }
-    this.message.set('Widget registered. Opening the destination page.');
-    const menu = this.config.menuConfigs.value.find((item) => item.id === this.targetMenuId);
-    if (menu) {
-      const path = menu.parentId
-        ? `/menu/${menu.parentId}/${menu.id}`
-        : `/menu/${menu.id}`;
-      this.config.navigate(path);
-    }
+    this.message.set(previousId ? 'Widget changes saved.' : 'Widget published to the selected page.');
+    this.editingWidgetId.set(widget.id);
   }
 
-  reset(): void {
-    this.selectPreset(this.presets[0]);
+  editWidget(widget: WidgetConfig, menuId: string): void {
+    this.activeTab.set('widgets');
+    this.editingWidgetId.set(widget.id);
+    this.widgetType = widget.type;
+    this.widgetId = widget.id;
+    this.title = widget.title;
+    this.description = widget.description ?? '';
+    this.height = widget.height ?? 500;
+    this.targetMenuId = menuId || this.targetMenuId;
+    if (widget.type === 'mfe') {
+      this.remoteEntry = widget.remoteEntry;
+      this.remoteName = widget.remoteName;
+      this.exposedModule = widget.exposedModule;
+      this.moduleName = widget.moduleName;
+      this.componentName = widget.componentName;
+      this.inputsJson = JSON.stringify(widget.inputs ?? {}, null, 2);
+    } else if (widget.type === 'iframe') {
+      this.iframeUrl = widget.url;
+    } else if (widget.type === 'power-bi') {
+      this.powerBiUrl = widget.embedUrl;
+      this.reportId = widget.reportId;
+      this.accessToken = widget.accessToken ?? '';
+    } else if (widget.type === 'html') {
+      this.htmlContent = widget.html;
+    } else {
+      this.nativeView = widget.view;
+    }
+    this.clearPreview();
+  }
+
+  deleteWidget(widgetId: string): void {
+    this.config.deleteWidget(widgetId);
+    if (this.editingWidgetId() === widgetId) this.resetWidget();
+    this.message.set('Widget removed from its layout and registry.');
+  }
+
+  resetWidget(): void {
+    this.editingWidgetId.set(null);
+    this.widgetType = 'mfe';
     this.widgetId = 'client-demo-table';
+    this.title = 'Client account review';
+    this.description = 'Registered from the admin API contract.';
+    this.targetMenuId = 'ui-patterns';
+    this.height = 560;
     this.remoteEntry = 'http://localhost:4201/remoteEntry.js?v=enterprise-ui';
     this.remoteName = 'enterpriseUi';
     this.exposedModule = './EnterpriseWidgetsModule';
     this.moduleName = 'EnterpriseWidgetsModule';
-    this.targetMenuId = 'ui-patterns';
-    this.height = 560;
+    this.componentName = 'DynamicTableComponent';
+    this.inputsJson = JSON.stringify(this.presets[0].inputs, null, 2);
+    this.clearPreview();
   }
 
-  private buildWidget(): MfeWidgetConfig | null {
+  saveMenu(): void {
     this.clearStatus();
+    const id = this.menuId.trim();
+    const label = this.menuLabel.trim();
+    if (!id || !label || !this.menuTitle.trim()) {
+      this.error.set('Menu ID, label, and page title are required.');
+      return;
+    }
+    if (!this.editingMenuId() && this.config.menuConfigs.value.some((menu) => menu.id === id)) {
+      this.error.set('That menu ID already exists.');
+      return;
+    }
+    const saved = this.config.saveMenu(
+      {
+        id,
+        label,
+        icon: this.menuIcon.trim() || 'component',
+        order: this.menuOrder,
+        parentId: this.menuParentId || undefined,
+      },
+      this.menuTitle.trim(),
+      this.menuColumns,
+    );
+    if (!saved) {
+      this.error.set('The menu could not be saved.');
+      return;
+    }
+    this.editingMenuId.set(id);
+    this.message.set('Menu and page layout saved. It is available in navigation immediately.');
+  }
+
+  editMenu(menu: MenuConfig): void {
+    const layout = this.config.layoutConfigs.value.find((item) => item.menuId === menu.id);
+    this.editingMenuId.set(menu.id);
+    this.menuId = menu.id;
+    this.menuLabel = menu.label;
+    this.menuIcon = menu.icon;
+    this.menuParentId = menu.parentId ?? '';
+    this.menuOrder = menu.order;
+    this.menuTitle = layout?.title ?? menu.label;
+    this.menuColumns = layout?.presentation.columns ?? 1;
+    this.clearStatus();
+  }
+
+  deleteMenu(menuId: string): void {
+    if (menuId === 'admin' || menuId === 'overview') {
+      this.error.set('Core shell pages cannot be deleted from this demo.');
+      return;
+    }
+    this.config.deleteMenu(menuId);
+    if (this.editingMenuId() === menuId) this.resetMenu();
+    this.message.set('Menu, child pages, layouts, and orphaned widgets were removed.');
+  }
+
+  resetMenu(): void {
+    this.editingMenuId.set(null);
+    this.menuId = '';
+    this.menuLabel = '';
+    this.menuIcon = 'component';
+    this.menuParentId = '';
+    this.menuOrder = 60;
+    this.menuTitle = '';
+    this.menuColumns = 1;
+    this.clearStatus();
+  }
+
+  menuPath(menu: MenuConfig): string {
+    return menu.parentId ? `/menu/${menu.parentId}/${menu.id}` : `/menu/${menu.id}`;
+  }
+
+  private buildWidget(): WidgetConfig | null {
+    this.clearStatus();
+    const base = {
+      id: this.widgetId.trim(),
+      title: this.title.trim(),
+      description: this.description.trim(),
+      height: this.height,
+    };
+    if (!base.id || !base.title || !this.targetMenuId) {
+      this.error.set('Widget ID, title, and destination page are required.');
+      return null;
+    }
+
     try {
-      const inputs = JSON.parse(this.inputsJson) as unknown;
-      if (!inputs || Array.isArray(inputs) || typeof inputs !== 'object') {
-        throw new Error('Component inputs must be a JSON object.');
+      switch (this.widgetType) {
+        case 'mfe': {
+          const inputs = JSON.parse(this.inputsJson) as unknown;
+          if (!inputs || Array.isArray(inputs) || typeof inputs !== 'object') {
+            throw new Error('Component inputs must be a JSON object.');
+          }
+          if (
+            [this.remoteEntry, this.remoteName, this.exposedModule, this.moduleName, this.componentName]
+              .some((value) => !value.trim())
+          ) {
+            throw new Error('Complete all Webpack registration fields.');
+          }
+          return {
+            ...base,
+            type: 'mfe',
+            remoteEntry: this.remoteEntry.trim(),
+            remoteName: this.remoteName.trim(),
+            exposedModule: this.exposedModule.trim(),
+            moduleName: this.moduleName.trim(),
+            componentName: this.componentName.trim(),
+            inputs: inputs as Record<string, unknown>,
+            autoLoad: true,
+          } satisfies MfeWidgetConfig;
+        }
+        case 'iframe':
+          if (!this.iframeUrl.trim()) throw new Error('Iframe URL is required.');
+          return {
+            ...base,
+            type: 'iframe',
+            url: this.iframeUrl.trim(),
+            sandbox: 'allow-scripts allow-same-origin allow-forms',
+          } satisfies IframeWidgetConfig;
+        case 'power-bi':
+          if (!this.powerBiUrl.trim() || !this.reportId.trim()) {
+            throw new Error('Power BI embed URL and report ID are required.');
+          }
+          return {
+            ...base,
+            type: 'power-bi',
+            embedUrl: this.powerBiUrl.trim(),
+            reportId: this.reportId.trim(),
+            accessToken: this.accessToken.trim() || undefined,
+          } satisfies PowerBiWidgetConfig;
+        case 'html':
+          if (!this.htmlContent.trim()) throw new Error('HTML content is required.');
+          return { ...base, type: 'html', html: this.htmlContent } satisfies HtmlWidgetConfig;
+        case 'native':
+          return { ...base, type: 'native', view: this.nativeView } satisfies NativeWidgetConfig;
       }
-      const required = [
-        this.widgetId,
-        this.title,
-        this.remoteEntry,
-        this.remoteName,
-        this.exposedModule,
-        this.moduleName,
-        this.componentName,
-      ];
-      if (required.some((value) => !value.trim())) {
-        throw new Error('Complete all required registration fields.');
-      }
-      return {
-        id: this.widgetId.trim(),
-        title: this.title.trim(),
-        description: this.description.trim(),
-        type: 'mfe',
-        remoteEntry: this.remoteEntry.trim(),
-        remoteName: this.remoteName.trim(),
-        exposedModule: this.exposedModule.trim(),
-        moduleName: this.moduleName.trim(),
-        componentName: this.componentName.trim(),
-        inputs: inputs as Record<string, unknown>,
-        autoLoad: true,
-        height: this.height,
-      };
     } catch (error) {
       this.error.set(error instanceof Error ? error.message : 'Invalid widget configuration.');
       return null;
     }
+  }
+
+  private clearPreview(): void {
+    this.preview.set(null);
+    this.previewHost().clear();
+    this.previewState.set('idle');
+    this.clearStatus();
   }
 
   private clearStatus(): void {

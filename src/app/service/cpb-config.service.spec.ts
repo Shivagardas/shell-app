@@ -71,6 +71,62 @@ describe('CpbConfigService', () => {
     });
   });
 
+  it('creates and updates a menu with its page layout', (done) => {
+    service.load().subscribe(() => {
+      expect(
+        service.saveMenu(
+          { id: 'risk-center', label: 'Risk center', icon: 'component', order: 60 },
+          'Risk operations',
+          2,
+        ),
+      ).toBeTrue();
+      expect(service.resolvePageByMenuId('risk-center')?.title).toBe('Risk operations');
+      expect(service.resolvePageByMenuId('risk-center')?.columns).toBe(2);
+
+      service.saveMenu(
+        { id: 'risk-center', label: 'Enterprise risk', icon: 'component', order: 60 },
+        'Enterprise risk operations',
+        3,
+      );
+      expect(service.menuConfigs.value.filter((menu) => menu.id === 'risk-center').length).toBe(1);
+      expect(service.resolvePageByMenuId('risk-center')?.columns).toBe(3);
+      done();
+    });
+  });
+
+  it('deletes menu descendants and widgets that are no longer referenced', (done) => {
+    service.load().subscribe(() => {
+      service.saveMenu(
+        { id: 'demo-parent', label: 'Demo', icon: 'component', order: 60 },
+        'Demo',
+        1,
+      );
+      service.saveMenu(
+        {
+          id: 'demo-child',
+          parentId: 'demo-parent',
+          label: 'Child',
+          icon: 'component',
+          order: 10,
+        },
+        'Child',
+        1,
+      );
+      service.registerWidget('demo-child', {
+        id: 'demo-html',
+        title: 'Demo HTML',
+        type: 'html',
+        html: '<p>Demo</p>',
+      });
+
+      service.deleteMenu('demo-parent');
+
+      expect(service.menuConfigs.value.some((menu) => menu.id.startsWith('demo-'))).toBeFalse();
+      expect(service.widgetConfigs.value.some((widget) => widget.id === 'demo-html')).toBeFalse();
+      done();
+    });
+  });
+
   it('resolves mixed iframe and Power BI widgets for the embed lab', (done) => {
     service.load().subscribe(() => {
       const page = service.resolvePageByMenuId('embed-lab');

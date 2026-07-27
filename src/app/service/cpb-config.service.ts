@@ -136,10 +136,87 @@ export class CpbConfigService {
       this.layoutConfigs.value.map((item) =>
         item.id === layout.id
           ? { ...item, widgetIds: [...item.widgetIds.filter((id) => id !== widget.id), widget.id] }
-          : item,
+          : { ...item, widgetIds: item.widgetIds.filter((id) => id !== widget.id) },
       ),
     );
     return true;
+  }
+
+  deleteWidget(widgetId: string): void {
+    this.widgetConfigs.next(
+      this.widgetConfigs.value.filter((widget) => widget.id !== widgetId),
+    );
+    this.layoutConfigs.next(
+      this.layoutConfigs.value.map((layout) => ({
+        ...layout,
+        widgetIds: layout.widgetIds.filter((id) => id !== widgetId),
+      })),
+    );
+  }
+
+  saveMenu(menu: MenuConfig, title: string, columns: 1 | 2 | 3): boolean {
+    const exists = this.menuConfigs.value.some((item) => item.id === menu.id);
+    this.menuConfigs.next(
+      exists
+        ? this.menuConfigs.value.map((item) => (item.id === menu.id ? menu : item))
+        : [...this.menuConfigs.value, menu],
+    );
+
+    const layout = this.layoutConfigs.value.find((item) => item.menuId === menu.id);
+    if (layout) {
+      this.layoutConfigs.next(
+        this.layoutConfigs.value.map((item) =>
+          item.id === layout.id
+            ? {
+                ...item,
+                title,
+                eyebrow: menu.parentId ? `${menu.parentId} / ${menu.label}` : menu.label,
+                presentation: { ...item.presentation, columns },
+              }
+            : item,
+        ),
+      );
+    } else {
+      this.layoutConfigs.next([
+        ...this.layoutConfigs.value,
+        {
+          id: `${menu.id}-layout`,
+          menuId: menu.id,
+          title,
+          eyebrow: menu.parentId ? `${menu.parentId} / ${menu.label}` : menu.label,
+          widgetIds: [],
+          presentation: { columns, gap: 18 },
+        },
+      ]);
+    }
+    return true;
+  }
+
+  deleteMenu(menuId: string): void {
+    const removed = new Set<string>([menuId]);
+    let changed = true;
+    while (changed) {
+      changed = false;
+      this.menuConfigs.value.forEach((menu) => {
+        if (menu.parentId && removed.has(menu.parentId) && !removed.has(menu.id)) {
+          removed.add(menu.id);
+          changed = true;
+        }
+      });
+    }
+
+    const removedLayouts = this.layoutConfigs.value.filter((layout) => removed.has(layout.menuId));
+    const remainingLayouts = this.layoutConfigs.value.filter((layout) => !removed.has(layout.menuId));
+    const remainingWidgetIds = new Set(remainingLayouts.flatMap((layout) => layout.widgetIds));
+    const candidateWidgetIds = new Set(removedLayouts.flatMap((layout) => layout.widgetIds));
+
+    this.menuConfigs.next(this.menuConfigs.value.filter((menu) => !removed.has(menu.id)));
+    this.layoutConfigs.next(remainingLayouts);
+    this.widgetConfigs.next(
+      this.widgetConfigs.value.filter(
+        (widget) => !candidateWidgetIds.has(widget.id) || remainingWidgetIds.has(widget.id),
+      ),
+    );
   }
 
   private menuPath(menu: MenuConfig): string {

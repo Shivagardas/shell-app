@@ -1,147 +1,193 @@
 <div class="admin-shell">
   <section class="registry-summary" aria-label="Architecture summary">
     <div>
-      <span class="section-label">RUNTIME REGISTRY</span>
-      <h2>One shell contract, independently deployed features</h2>
-      <p>Product teams publish Angular modules or components. The configuration API registers where they live and the shell resolves them at runtime.</p>
+      <span class="section-label">SHELL CONFIGURATION CONSOLE</span>
+      <h2>Compose pages from runtime configuration</h2>
+      <p>Create navigation, layouts, and widgets from one workspace. Every change updates the same menu, layout, and widget streams consumed by the shell.</p>
     </div>
-    <ol class="flow">
-      <li><span>1</span><strong>Publish MFE</strong><small>Independent pipeline</small></li>
-      <li><span>2</span><strong>Register URL</strong><small>Configuration API</small></li>
-      <li><span>3</span><strong>Render anywhere</strong><small>Any compatible shell</small></li>
-    </ol>
+    <div class="record-totals">
+      <div><strong>{{ config.menuConfigs.value.length }}</strong><span>Menu records</span></div>
+      <div><strong>{{ config.layoutConfigs.value.length }}</strong><span>Layouts</span></div>
+      <div><strong>{{ config.widgetConfigs.value.length }}</strong><span>Widgets</span></div>
+    </div>
   </section>
 
-  <div class="admin-workspace">
-    <form class="registration-form" (ngSubmit)="validateAndPreview()">
-      <div class="form-heading">
-        <div>
-          <span class="section-label">NEW REGISTRATION</span>
-          <h3>Remote component contract</h3>
-        </div>
-        <button type="button" class="icon-action" title="Reset form" (click)="reset()">
-          <lucide-icon name="refresh-cw" [size]="16" />
-        </button>
-      </div>
+  <div class="admin-tabs" role="tablist" aria-label="Configuration registry">
+    <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'widgets'" [class.active]="activeTab() === 'widgets'" (click)="selectTab('widgets')">
+      <lucide-icon name="blocks" [size]="15" />Widgets
+    </button>
+    <button type="button" role="tab" [attr.aria-selected]="activeTab() === 'menus'" [class.active]="activeTab() === 'menus'" (click)="selectTab('menus')">
+      <lucide-icon name="menu" [size]="15" />Pages & menus
+    </button>
+  </div>
 
-      <fieldset>
-        <legend>Start from an exposed component</legend>
-        <div class="preset-control">
-          @for (preset of presets; track preset.componentName) {
-            <button
-              type="button"
-              [class.active]="componentName === preset.componentName"
-              (click)="selectPreset(preset)"
-            >
-              {{ preset.label }}
-            </button>
+  @if (activeTab() === 'widgets') {
+    <div class="registry-list">
+      <div class="list-heading">
+        <div><span class="section-label">WIDGET REGISTRY</span><h3>Configured content</h3></div>
+        <span>{{ registeredWidgets.length }} records</span>
+      </div>
+      <div class="record-table widget-records">
+        <div class="record-row record-header"><span>Widget</span><span>Renderer</span><span>Page</span><span>Actions</span></div>
+        @for (record of registeredWidgets; track record.widget.id) {
+          <div class="record-row">
+            <span><strong>{{ record.widget.title }}</strong><small>{{ record.widget.id }}</small></span>
+            <span class="type-badge">{{ record.widget.type }}</span>
+            <span>{{ record.menuLabel }}</span>
+            <span class="row-actions">
+              <button type="button" title="Edit widget" (click)="editWidget(record.widget, record.menuId)"><lucide-icon name="pencil" [size]="14" /></button>
+              <button type="button" class="danger" title="Delete widget" (click)="deleteWidget(record.widget.id)"><lucide-icon name="trash-2" [size]="14" /></button>
+            </span>
+          </div>
+        }
+      </div>
+    </div>
+
+    <div class="admin-workspace">
+      <form class="registration-form" (ngSubmit)="validateAndPreview()">
+        <div class="form-heading">
+          <div>
+            <span class="section-label">{{ editingWidgetId() ? 'EDIT WIDGET' : 'ADD WIDGET' }}</span>
+            <h3>{{ editingWidgetId() ? 'Update renderer configuration' : 'Create a dynamic widget' }}</h3>
+          </div>
+          <button type="button" class="icon-action" title="New widget" (click)="resetWidget()"><lucide-icon name="plus" [size]="16" /></button>
+        </div>
+
+        <fieldset>
+          <legend>Renderer type</legend>
+          <div class="type-control">
+            @for (item of widgetTypes; track item.type) {
+              <button type="button" [class.active]="widgetType === item.type" (click)="selectWidgetType(item.type)">
+                <lucide-icon [name]="item.icon" [size]="14" />{{ item.label }}
+              </button>
+            }
+          </div>
+        </fieldset>
+
+        @if (widgetType === 'mfe') {
+          <fieldset>
+            <legend>Example exposed components</legend>
+            <div class="preset-control">
+              @for (preset of presets; track preset.componentName) {
+                <button type="button" [class.active]="componentName === preset.componentName" (click)="selectPreset(preset)">{{ preset.label }}</button>
+              }
+            </div>
+          </fieldset>
+        }
+
+        <div class="field-grid">
+          <label><span>Widget ID <em>Required</em></span><input name="widgetId" [(ngModel)]="widgetId" required /></label>
+          <label><span>Display title <em>Required</em></span><input name="title" [(ngModel)]="title" required /></label>
+          <label><span>Destination page</span>
+            <select name="targetMenuId" [(ngModel)]="targetMenuId">
+              @for (menu of targetMenus; track menu.id) { <option [value]="menu.id">{{ menu.label }}</option> }
+            </select>
+          </label>
+          <label><span>Widget height</span><input name="height" type="number" min="240" max="1200" step="10" [(ngModel)]="height" /></label>
+          <label class="wide"><span>Description</span><input name="description" [(ngModel)]="description" /></label>
+
+          @switch (widgetType) {
+            @case ('mfe') {
+              <label class="wide"><span>Remote entry URL <em>Required</em></span><input name="remoteEntry" [(ngModel)]="remoteEntry" /><small>Returned by the widget API in production.</small></label>
+              <label><span>Remote name</span><input name="remoteName" [(ngModel)]="remoteName" /></label>
+              <label><span>Exposed module</span><input name="exposedModule" [(ngModel)]="exposedModule" /></label>
+              <label><span>NgModule export</span><input name="moduleName" [(ngModel)]="moduleName" /></label>
+              <label><span>Component export</span><input name="componentName" [(ngModel)]="componentName" /></label>
+              <label class="wide"><span>Component inputs <em>JSON</em></span><textarea name="inputsJson" rows="6" [(ngModel)]="inputsJson" spellcheck="false"></textarea></label>
+            }
+            @case ('iframe') {
+              <label class="wide"><span>Application URL <em>Required</em></span><input name="iframeUrl" [(ngModel)]="iframeUrl" /><small>The shell applies its fixed sandbox policy.</small></label>
+            }
+            @case ('power-bi') {
+              <label class="wide"><span>Power BI embed URL <em>Required</em></span><input name="powerBiUrl" [(ngModel)]="powerBiUrl" /></label>
+              <label><span>Report ID <em>Required</em></span><input name="reportId" [(ngModel)]="reportId" /></label>
+              <label><span>Access token</span><input name="accessToken" type="password" [(ngModel)]="accessToken" placeholder="Issued by backend" /></label>
+            }
+            @case ('html') {
+              <label class="wide"><span>Trusted HTML <em>Sanitized</em></span><textarea name="htmlContent" rows="8" [(ngModel)]="htmlContent" spellcheck="false"></textarea></label>
+            }
+            @case ('native') {
+              <label class="wide"><span>Native shell view</span>
+                <select name="nativeView" [(ngModel)]="nativeView">
+                  <option value="overview">Metrics overview</option><option value="activity">Activity list</option>
+                  <option value="operations">Operations</option><option value="healthcare">Healthcare</option>
+                  <option value="banking">Banking</option><option value="forms">Forms</option>
+                  <option value="hospitality">Hospitality</option><option value="media">Media</option>
+                </select>
+              </label>
+            }
           }
         </div>
-      </fieldset>
 
-      <div class="field-grid">
-        <label>
-          <span>Widget ID <em>Required</em></span>
-          <input name="widgetId" [(ngModel)]="widgetId" required />
-        </label>
-        <label>
-          <span>Display title <em>Required</em></span>
-          <input name="title" [(ngModel)]="title" required />
-        </label>
-        <label class="wide">
-          <span>Remote entry URL <em>Required</em></span>
-          <input name="remoteEntry" [(ngModel)]="remoteEntry" required />
-          <small>Production value is normally returned by GET /widgets.</small>
-        </label>
-        <label>
-          <span>Remote name</span>
-          <input name="remoteName" [(ngModel)]="remoteName" />
-        </label>
-        <label>
-          <span>Exposed module</span>
-          <input name="exposedModule" [(ngModel)]="exposedModule" />
-        </label>
-        <label>
-          <span>NgModule export</span>
-          <input name="moduleName" [(ngModel)]="moduleName" />
-        </label>
-        <label>
-          <span>Component export</span>
-          <input name="componentName" [(ngModel)]="componentName" />
-        </label>
-        <label>
-          <span>Destination page</span>
-          <select name="targetMenuId" [(ngModel)]="targetMenuId">
-            @for (menu of targetMenus(); track menu.id) {
-              <option [value]="menu.id">{{ menu.label }}</option>
-            }
-          </select>
-        </label>
-        <label>
-          <span>Widget height</span>
-          <input name="height" type="number" min="240" max="1200" step="10" [(ngModel)]="height" />
-        </label>
-        <label class="wide">
-          <span>Description</span>
-          <input name="description" [(ngModel)]="description" />
-        </label>
-        <label class="wide">
-          <span>Component inputs <em>JSON</em></span>
-          <textarea name="inputsJson" rows="6" [(ngModel)]="inputsJson" spellcheck="false"></textarea>
-        </label>
-      </div>
+        @if (error()) { <p class="status error"><lucide-icon name="triangle-alert" [size]="15" />{{ error() }}</p> }
+        @if (message()) { <p class="status success"><lucide-icon name="circle-check" [size]="15" />{{ message() }}</p> }
 
-      @if (error()) {
-        <p class="status error"><lucide-icon name="triangle-alert" [size]="15" />{{ error() }}</p>
-      }
-      @if (message()) {
-        <p class="status success"><lucide-icon name="circle-check" [size]="15" />{{ message() }}</p>
-      }
-
-      <div class="form-actions">
-        <span><lucide-icon name="shield-check" [size]="15" />Shared Angular dependencies are singleton-scoped.</span>
-        <button type="submit" class="secondary">Validate & preview</button>
-        <button type="button" class="primary" (click)="publish()">
-          <lucide-icon name="plus" [size]="15" />Publish to page
-        </button>
-      </div>
-    </form>
-
-    <aside class="preview-panel">
-      <div class="preview-heading">
-        <div>
-          <span class="section-label">LIVE SHELL PREVIEW</span>
-          <h3>Runtime result</h3>
+        <div class="form-actions">
+          <span><lucide-icon name="shield-check" [size]="15" />API-shaped runtime configuration</span>
+          <button type="submit" class="secondary">Validate & preview</button>
+          <button type="button" class="primary" (click)="publish()"><lucide-icon name="save" [size]="15" />{{ editingWidgetId() ? 'Save widget' : 'Publish widget' }}</button>
         </div>
-        <span class="environment">DEMO</span>
-      </div>
+      </form>
 
-      <div #previewHost class="remote-preview-host"></div>
-      @if (previewState() === 'loading') {
-        <div class="empty-preview">
-          <lucide-icon name="refresh-cw" [size]="25" />
-          <strong>Resolving remote export</strong>
-          <p>The shared loader is initializing the Webpack container and Angular share scope.</p>
+      <aside class="preview-panel">
+        <div class="preview-heading"><div><span class="section-label">LIVE PREVIEW</span><h3>Renderer output</h3></div><span class="environment">{{ widgetType }}</span></div>
+        <div #previewHost class="remote-preview-host"></div>
+        @if (preview(); as previewWidget) {
+          @switch (previewWidget.type) {
+            @case ('iframe') { <div class="standard-preview"><app-iframe-widget [config]="previewWidget" /></div> }
+            @case ('power-bi') { <div class="standard-preview"><app-power-bi-widget [config]="previewWidget" /></div> }
+            @case ('html') { <div class="standard-preview html-preview"><app-html-widget [config]="previewWidget" /></div> }
+            @case ('native') { <div class="empty-preview"><lucide-icon name="component" [size]="25" /><strong>Native view is valid</strong><p>Publish it to inspect the shell-owned component in its destination layout.</p></div> }
+          }
+        }
+        @if (previewState() === 'loading') {
+          <div class="empty-preview"><lucide-icon name="refresh-cw" [size]="25" /><strong>Resolving remote export</strong><p>Initializing the Webpack container and shared Angular scope.</p></div>
+        } @else if (previewState() === 'error') {
+          <div class="empty-preview preview-error"><lucide-icon name="triangle-alert" [size]="25" /><strong>Preview could not load</strong><p>Review the renderer-specific configuration.</p></div>
+        } @else if (previewState() === 'idle') {
+          <div class="empty-preview"><lucide-icon name="plug-zap" [size]="25" /><strong>Ready to render</strong><p>Validate this record to see how the shell will render it.</p></div>
+        }
+        <div class="api-contract"><span>Universal widget contract</span><code>type + renderer config + inputs + layout</code><p>The host selects a renderer from the widget type; feature-specific code stays outside the shell.</p></div>
+      </aside>
+    </div>
+  } @else {
+    <div class="menu-workspace">
+      <section class="registry-list menu-registry">
+        <div class="list-heading"><div><span class="section-label">NAVIGATION REGISTRY</span><h3>Pages and menus</h3></div><span>{{ config.menuConfigs.value.length }} records</span></div>
+        <div class="record-table menu-records">
+          <div class="record-row record-header"><span>Menu</span><span>Route</span><span>Widgets</span><span>Actions</span></div>
+          @for (menu of config.menuConfigs.value; track menu.id) {
+            <div class="record-row">
+              <span><strong>{{ menu.label }}</strong><small>{{ menu.parentId ? 'Child of ' + menu.parentId : 'Top level' }}</small></span>
+              <code>{{ menuPath(menu) }}</code>
+              <span>{{ config.resolvePageByMenuId(menu.id)?.widgets?.length ?? 0 }}</span>
+              <span class="row-actions">
+                <button type="button" title="Edit menu" (click)="editMenu(menu)"><lucide-icon name="pencil" [size]="14" /></button>
+                <button type="button" class="danger" title="Delete menu" (click)="deleteMenu(menu.id)"><lucide-icon name="trash-2" [size]="14" /></button>
+              </span>
+            </div>
+          }
         </div>
-      } @else if (previewState() === 'error') {
-        <div class="empty-preview preview-error">
-          <lucide-icon name="triangle-alert" [size]="25" />
-          <strong>Preview could not load</strong>
-          <p>Review the remote URL, exposed module, and component export.</p>
-        </div>
-      } @else if (previewState() === 'idle') {
-        <div class="empty-preview">
-          <lucide-icon name="plug-zap" [size]="25" />
-          <strong>Ready to resolve</strong>
-          <p>Validate the registration to load the selected export through the same renderer used by every shell page.</p>
-        </div>
-      }
+      </section>
 
-      <div class="api-contract">
-        <span>Widget API contract</span>
-        <code>remoteEntry + exposedModule + componentName + inputs</code>
-        <p>No shell route, import, or redeployment is required when a compatible MFE is registered.</p>
-      </div>
-    </aside>
-  </div>
+      <form class="menu-form" (ngSubmit)="saveMenu()">
+        <div class="form-heading">
+          <div><span class="section-label">{{ editingMenuId() ? 'EDIT MENU' : 'ADD MENU' }}</span><h3>Navigation and page layout</h3></div>
+          <button type="button" class="icon-action" title="New menu" (click)="resetMenu()"><lucide-icon name="plus" [size]="16" /></button>
+        </div>
+        <div class="field-grid">
+          <label><span>Menu ID <em>Required</em></span><input name="menuId" [(ngModel)]="menuId" [disabled]="!!editingMenuId()" placeholder="risk-center" /></label>
+          <label><span>Navigation label <em>Required</em></span><input name="menuLabel" [(ngModel)]="menuLabel" placeholder="Risk center" /></label>
+          <label><span>Parent menu</span><select name="menuParentId" [(ngModel)]="menuParentId"><option value="">Top level</option>@for (menu of rootMenus; track menu.id) { <option [value]="menu.id">{{ menu.label }}</option> }</select></label>
+          <label><span>Icon name</span><input name="menuIcon" [(ngModel)]="menuIcon" placeholder="component" /></label>
+          <label><span>Sort order</span><input name="menuOrder" type="number" [(ngModel)]="menuOrder" /></label>
+          <label><span>Layout columns</span><select name="menuColumns" [(ngModel)]="menuColumns"><option [ngValue]="1">One</option><option [ngValue]="2">Two</option><option [ngValue]="3">Three</option></select></label>
+          <label class="wide"><span>Page title <em>Required</em></span><input name="menuTitle" [(ngModel)]="menuTitle" placeholder="Risk operations" /></label>
+        </div>
+        @if (error()) { <p class="status error"><lucide-icon name="triangle-alert" [size]="15" />{{ error() }}</p> }
+        @if (message()) { <p class="status success"><lucide-icon name="circle-check" [size]="15" />{{ message() }}</p> }
+        <div class="form-actions"><span>Creates both menu and layout API records.</span><button type="submit" class="primary"><lucide-icon name="save" [size]="15" />{{ editingMenuId() ? 'Save changes' : 'Add menu' }}</button></div>
+      </form>
+    </div>
+  }
 </div>

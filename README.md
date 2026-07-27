@@ -238,19 +238,20 @@ LayoutConfig.widgetIds[] -> WidgetConfig.id
 Changing any config subject automatically rebuilds the dependent navigation and
 page streams.
 
-## Admin registry demo
+## Admin configuration console
 
-Open `/menu/admin` to demonstrate the client-facing onboarding workflow:
+Open `/menu/admin` to manage the shell's live configuration:
 
-1. Select an exposed component preset or enter another export.
-2. Register its `remoteEntry`, exposed module, component, inputs, and target page.
-3. Validate the JSON contract and load a live preview through the shared loader.
-4. Publish the widget into an existing layout and open the resulting page.
+1. Add, edit, preview, move, or delete MFE, iframe, Power BI, HTML, and native widgets.
+2. Register a Webpack `remoteEntry`, exposed module, component, and JSON inputs.
+3. Create top-level or child menus together with their page layout.
+4. Edit navigation labels, parent relationships, ordering, and layout columns.
+5. Delete pages with cascading cleanup for child layouts and orphaned widgets.
 
 The demo updates the in-memory mock API records through
-`CpbConfigService.registerWidget`. A production admin API would persist the same
-record, after which any compatible shell could consume it without importing the
-feature or adding a route.
+`CpbConfigService`. A production admin API would persist the same normalized
+records, after which any compatible shell could consume them without importing
+the feature or adding a route.
 
 For a production implementation, add server-side validation for:
 
