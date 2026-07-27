@@ -1,0 +1,101 @@
+export type WidgetType = 'native' | 'mfe' | 'iframe' | 'power-bi';
+
+export interface ShellSettings {
+  appName: string;
+  environment: string;
+  sidebarWidth: number;
+  contentMaxWidth: number;
+  density: 'comfortable' | 'compact';
+}
+
+export interface MenuConfig {
+  id: string;
+  label: string;
+  icon: string;
+  order: number;
+  parentId?: string;
+  description?: string;
+}
+
+interface BaseWidgetConfig {
+  id: string;
+  title: string;
+  type: WidgetType;
+  description?: string;
+  height?: number;
+}
+
+export interface NativeWidgetConfig extends BaseWidgetConfig {
+  type: 'native';
+  view: 'overview' | 'activity' | 'operations';
+}
+
+export interface MfeWidgetConfig extends BaseWidgetConfig {
+  type: 'mfe';
+  remoteEntry: string;
+  remoteName: string;
+  exposedModule: string;
+  moduleName: string;
+  componentName: string;
+  inputs?: Record<string, unknown>;
+}
+
+export interface IframeWidgetConfig extends BaseWidgetConfig {
+  type: 'iframe';
+  url: string;
+  sandbox?: string;
+  allow?: string;
+}
+
+export interface PowerBiWidgetConfig extends BaseWidgetConfig {
+  type: 'power-bi';
+  embedUrl: string;
+  reportId: string;
+  accessToken?: string;
+}
+
+export type WidgetConfig =
+  | NativeWidgetConfig
+  | MfeWidgetConfig
+  | IframeWidgetConfig
+  | PowerBiWidgetConfig;
+
+export interface LayoutConfig {
+  id: string;
+  menuId: string;
+  title: string;
+  eyebrow: string;
+  widgetIds: string[];
+  presentation: {
+    columns: 1 | 2 | 3;
+    gap: number;
+  };
+}
+
+export interface MenuItem extends MenuConfig {
+  path: string;
+  children?: MenuItem[];
+}
+
+export interface ResolvedPage {
+  layoutId: string;
+  path: string;
+  title: string;
+  eyebrow: string;
+  columns: 1 | 2 | 3;
+  gap: number;
+  widgets: WidgetConfig[];
+}
+
+export interface RouteConfig {
+  path: string;
+  menuId: string;
+  layoutId?: string;
+}
+
+export interface ShellViewModel {
+  settings: ShellSettings;
+  menu: MenuItem[];
+  page: ResolvedPage;
+  activePath: string;
+}

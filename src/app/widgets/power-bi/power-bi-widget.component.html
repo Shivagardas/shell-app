@@ -1,0 +1,13 @@
+@if (config.accessToken) {
+  <div #reportHost class="report-host"></div>
+} @else {
+  <div class="setup-state">
+    <span class="setup-icon"><lucide-icon name="chart-no-axes-combined" [size]="28" /></span>
+    <strong>Power BI renderer is ready</strong>
+    <p>The report will load when the menu API supplies an embed URL, report ID, and access token.</p>
+    <div class="config-line">
+      <span>Report ID</span>
+      <code>{{ config.reportId }}</code>
+    </div>
+  </div>
+}

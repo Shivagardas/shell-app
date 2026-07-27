@@ -1,0 +1,55 @@
+import {
+  Component,
+  ComponentRef,
+  EnvironmentInjector,
+  Input,
+  Type,
+  ViewContainerRef,
+  viewChild,
+} from '@angular/core';
+import { LucideAngularModule } from 'lucide-angular';
+import { MfeWidgetConfig } from '../../core/models/shell-config';
+import { RemoteModuleLoaderService } from '../../core/services/remote-module-loader.service';
+
+@Component({
+  selector: 'app-mfe-widget',
+  standalone: true,
+  imports: [LucideAngularModule],
+  templateUrl: './mfe-widget.component.html',
+  styleUrl: './mfe-widget.component.css',
+})
+export class MfeWidgetComponent {
+  @Input({ required: true }) config!: MfeWidgetConfig;
+  readonly host = viewChild.required('host', { read: ViewContainerRef });
+  state: 'idle' | 'loading' | 'loaded' | 'error' = 'idle';
+  errorMessage = '';
+  private componentRef?: ComponentRef<unknown>;
+
+  constructor(
+    private readonly loader: RemoteModuleLoaderService,
+    private readonly environmentInjector: EnvironmentInjector,
+  ) {}
+
+  async load(): Promise<void> {
+    this.state = 'loading';
+    this.errorMessage = '';
+    try {
+      const config = this.config;
+      const exports = await this.loader.load(config);
+      const component = exports[config.componentName];
+      if (typeof component !== 'function') {
+        throw new Error(`Export "${config.componentName}" was not found in ${config.exposedModule}.`);
+      }
+      const host = this.host();
+      host.clear();
+      this.componentRef = host.createComponent(component as Type<unknown>, {
+        environmentInjector: this.environmentInjector,
+      });
+      Object.entries(config.inputs ?? {}).forEach(([name, value]) => this.componentRef?.setInput(name, value));
+      this.state = 'loaded';
+    } catch (error) {
+      this.state = 'error';
+      this.errorMessage = error instanceof Error ? error.message : 'The remote application could not be loaded.';
+    }
+  }
+}

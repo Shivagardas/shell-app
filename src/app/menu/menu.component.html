@@ -1,0 +1,30 @@
+<nav class="menu" aria-label="Primary navigation">
+  @for (item of items; track item.id) {
+    <div class="menu-group">
+      <button
+        type="button"
+        class="menu-item"
+        [class.active]="isActive(item) || hasActiveChild(item)"
+        [attr.aria-expanded]="item.children?.length ? expanded.has(item.id) : null"
+        (click)="select(item)"
+      >
+        <lucide-icon [name]="item.icon" [size]="18" [strokeWidth]="1.8" />
+        <span>{{ item.label }}</span>
+        @if (item.children?.length) {
+          <lucide-icon class="chevron" [class.open]="expanded.has(item.id)" name="chevron-right" [size]="16" />
+        }
+      </button>
+
+      @if (item.children?.length && expanded.has(item.id)) {
+        <div class="submenu">
+          @for (child of item.children; track child.id) {
+            <button type="button" class="submenu-item" [class.active]="isActive(child)" (click)="select(child)">
+              <span class="rail"></span>
+              <span>{{ child.label }}</span>
+            </button>
+          }
+        </div>
+      }
+    </div>
+  }
+</nav>

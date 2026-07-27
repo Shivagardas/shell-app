@@ -1,0 +1,60 @@
+.widget {
+  position: relative;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  overflow: hidden;
+  border: 1px solid #dfe5e8;
+  border-radius: 7px;
+  background: white;
+  box-shadow: 0 1px 2px rgba(24, 38, 48, .04);
+}
+
+header {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding: 12px 18px;
+  border-bottom: 1px solid #e8ecef;
+}
+
+.widget-kind {
+  display: block;
+  margin-bottom: 2px;
+  color: #89949d;
+  font-size: 9px;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+h2 { margin: 0; color: #1c2934; font-size: 15px; font-weight: 700; }
+p { margin: 3px 0 0; color: #78848d; font-size: 11px; }
+
+header button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  background: transparent;
+  color: #6e7b85;
+  cursor: pointer;
+}
+
+header button:hover { background: #f0f3f5; }
+
+.widget-body {
+  position: relative;
+  min-height: 0;
+  padding: 0 18px;
+}
+
+app-iframe-widget,
+app-power-bi-widget,
+app-mfe-widget {
+  position: absolute;
+  inset: 0;
+}

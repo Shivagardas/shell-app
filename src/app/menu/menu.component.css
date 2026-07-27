@@ -1,0 +1,91 @@
+.menu,
+.menu-group {
+  display: grid;
+  gap: 4px;
+}
+
+button {
+  font: inherit;
+}
+
+.menu-item,
+.submenu-item {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  color: #52606d;
+  cursor: pointer;
+  text-align: left;
+}
+
+.menu-item {
+  min-height: 42px;
+  display: grid;
+  grid-template-columns: 20px 1fr 16px;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.menu-item:hover,
+.submenu-item:hover {
+  background: #f2f5f7;
+  color: #17212b;
+}
+
+.menu-item.active {
+  color: #0c5b4f;
+  background: #e9f4f1;
+}
+
+.chevron {
+  transition: transform 160ms ease;
+}
+
+.chevron.open {
+  transform: rotate(90deg);
+}
+
+.submenu {
+  display: grid;
+  margin: 1px 0 5px;
+}
+
+.submenu-item {
+  min-height: 36px;
+  display: grid;
+  grid-template-columns: 20px 1fr;
+  align-items: center;
+  gap: 10px;
+  padding: 0 12px;
+  border-radius: 5px;
+  font-size: 13px;
+}
+
+.rail {
+  width: 1px;
+  height: 100%;
+  justify-self: center;
+  position: relative;
+  background: #d9e0e5;
+}
+
+.submenu-item.active {
+  color: #0c5b4f;
+  font-weight: 700;
+}
+
+.submenu-item.active .rail::after {
+  content: '';
+  width: 3px;
+  height: 18px;
+  position: absolute;
+  top: 50%;
+  left: -1px;
+  transform: translateY(-50%);
+  border-radius: 2px;
+  background: #0f766e;
+}

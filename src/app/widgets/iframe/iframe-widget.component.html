@@ -1,0 +1,7 @@
+<iframe
+  [src]="safeUrl"
+  [title]="config.title"
+  [attr.sandbox]="config.sandbox ?? 'allow-scripts allow-same-origin'"
+  [attr.allow]="config.allow ?? 'fullscreen'"
+  referrerpolicy="strict-origin-when-cross-origin"
+></iframe>

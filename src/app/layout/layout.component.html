@@ -1,0 +1,75 @@
+<div class="shell" [style.--sidebar-width.px]="model.config.sidebarWidth" [style.--content-max-width.px]="model.config.contentMaxWidth">
+  <aside [class.open]="sidebarOpen()">
+    <div class="brand">
+      <span class="brand-mark"><lucide-icon name="shell" [size]="21" /></span>
+      <strong>{{ model.config.appName }}</strong>
+      <span class="environment">{{ model.config.environment }}</span>
+      <button type="button" class="mobile-close" title="Close menu" (click)="sidebarOpen.set(false)">
+        <lucide-icon name="x" [size]="18" />
+      </button>
+    </div>
+
+    <div class="nav-label">Workspace</div>
+    <app-menu
+      [items]="model.menu"
+      [activePath]="model.activePath"
+      (navigate)="navigate.emit($event); sidebarOpen.set(false)"
+    />
+
+    <div class="sidebar-footer">
+      <button type="button"><lucide-icon name="circle-help" [size]="17" /><span>Help center</span></button>
+      <button type="button"><lucide-icon name="settings-2" [size]="17" /><span>Settings</span></button>
+      <div class="user">
+        <span class="avatar">SG</span>
+        <span><strong>Shiva Gardas</strong><small>Administrator</small></span>
+        <lucide-icon name="chevrons-up-down" [size]="15" />
+      </div>
+    </div>
+  </aside>
+
+  @if (sidebarOpen()) {
+    <button class="scrim" type="button" aria-label="Close menu" (click)="sidebarOpen.set(false)"></button>
+  }
+
+  <div class="main-column">
+    <header class="topbar">
+      <button type="button" class="mobile-menu" title="Open menu" (click)="sidebarOpen.set(true)">
+        <lucide-icon name="menu" [size]="20" />
+      </button>
+      <div class="search">
+        <lucide-icon name="search" [size]="17" />
+        <input type="search" aria-label="Search workspace" placeholder="Search workspace" />
+        <kbd>⌘ K</kbd>
+      </div>
+      <span class="topbar-spacer"></span>
+      <button type="button" title="Notifications" class="icon-button">
+        <lucide-icon name="bell" [size]="19" /><span class="notification-dot"></span>
+      </button>
+      <button type="button" title="Application switcher" class="icon-button">
+        <lucide-icon name="grid-2x2" [size]="18" />
+      </button>
+    </header>
+
+    <main>
+      <div class="content">
+        <div class="page-heading">
+          <div><span>{{ model.page.eyebrow }}</span><h1>{{ model.page.title }}</h1></div>
+          <div class="page-actions">
+            <button type="button" class="secondary"><lucide-icon name="refresh-cw" [size]="15" />Refresh</button>
+            <button type="button" class="primary"><lucide-icon name="plus" [size]="16" />Add widget</button>
+          </div>
+        </div>
+
+        <div
+          class="widget-grid"
+          [style.--widget-columns]="model.page.columns"
+          [style.gap.px]="model.page.gap"
+        >
+          @for (widget of model.page.widgets; track widget.id) {
+            <app-widget-host [widget]="widget" />
+          }
+        </div>
+      </div>
+    </main>
+  </div>
+</div>

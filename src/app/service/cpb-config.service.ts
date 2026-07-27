@@ -1,0 +1,182 @@
+import { Injectable, inject } from '@angular/core';
+import { Router } from '@angular/router';
+import {
+  BehaviorSubject,
+  Observable,
+  combineLatest,
+  filter,
+  forkJoin,
+  map,
+  shareReplay,
+  tap,
+} from 'rxjs';
+import {
+  LayoutConfig,
+  MenuConfig,
+  MenuItem,
+  ResolvedPage,
+  RouteConfig,
+  ShellSettings,
+  ShellViewModel,
+  WidgetConfig,
+} from '../core/models/shell-config';
+import { ConfigApiService } from './config-api.service';
+
+@Injectable({ providedIn: 'root' })
+export class CpbConfigService {
+  private readonly api = inject(ConfigApiService);
+  private readonly router = inject(Router);
+  private loadRequest$?: Observable<void>;
+
+  readonly menuConfigs = new BehaviorSubject<MenuConfig[]>([]);
+  readonly widgetConfigs = new BehaviorSubject<WidgetConfig[]>([]);
+  readonly layoutConfigs = new BehaviorSubject<LayoutConfig[]>([]);
+  readonly userSettings = new BehaviorSubject<ShellSettings | null>(null);
+  readonly activeMenuId = new BehaviorSubject<string>('overview');
+  readonly activePath = new BehaviorSubject<string>('/menu/overview');
+
+  readonly navigation$: Observable<MenuItem[]> = this.menuConfigs.pipe(
+    map((menus) => this.buildMenuTree(menus)),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
+
+  readonly routes$: Observable<RouteConfig[]> = combineLatest([
+    this.menuConfigs,
+    this.layoutConfigs,
+  ]).pipe(
+    map(([menus, layouts]) =>
+      menus.map((menu) => ({
+        path: this.menuPath(menu),
+        menuId: menu.id,
+        layoutId: layouts.find((layout) => layout.menuId === menu.id)?.id,
+      })),
+    ),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
+
+  readonly activePage$: Observable<ResolvedPage | null> = combineLatest([
+    this.activeMenuId,
+    this.menuConfigs,
+    this.widgetConfigs,
+    this.layoutConfigs,
+  ]).pipe(
+    map(([menuId, menus, widgets, layouts]) =>
+      this.resolvePage(menuId, menus, widgets, layouts),
+    ),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
+
+  readonly viewModel$: Observable<ShellViewModel> = combineLatest([
+    this.userSettings,
+    this.navigation$,
+    this.activePage$,
+    this.activePath,
+  ]).pipe(
+    filter(
+      (value): value is [ShellSettings, MenuItem[], ResolvedPage, string] =>
+        value[0] !== null && value[2] !== null,
+    ),
+    map(([settings, menu, page, activePath]) => ({
+      settings,
+      menu,
+      page,
+      activePath,
+    })),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
+
+  load(): Observable<void> {
+    if (!this.loadRequest$) {
+      this.loadRequest$ = forkJoin({
+        menus: this.api.getMenuItems(),
+        widgets: this.api.getWidgets(),
+        layouts: this.api.getLayouts(),
+        settings: this.api.getUserSettings(),
+      }).pipe(
+        tap(({ menus, widgets, layouts, settings }) => {
+          this.menuConfigs.next(menus);
+          this.widgetConfigs.next(widgets);
+          this.layoutConfigs.next(layouts);
+          this.userSettings.next(settings);
+        }),
+        map(() => undefined),
+        shareReplay({ bufferSize: 1, refCount: false }),
+      );
+    }
+    return this.loadRequest$;
+  }
+
+  navigate(path: string): void {
+    void this.router.navigateByUrl(path);
+  }
+
+  selectMenu(menuId: string): void {
+    const menu = this.menuConfigs.value.find((item) => item.id === menuId);
+    if (!menu) return;
+    this.activeMenuId.next(menuId);
+    this.activePath.next(this.menuPath(menu));
+  }
+
+  resolvePageByMenuId(menuId: string): ResolvedPage | null {
+    return this.resolvePage(
+      menuId,
+      this.menuConfigs.value,
+      this.widgetConfigs.value,
+      this.layoutConfigs.value,
+    );
+  }
+
+  private menuPath(menu: MenuConfig): string {
+    return menu.parentId
+      ? `/menu/${menu.parentId}/${menu.id}`
+      : `/menu/${menu.id}`;
+  }
+
+  private buildMenuTree(configs: MenuConfig[]): MenuItem[] {
+    const childrenByParent = new Map<string, MenuItem[]>();
+
+    configs
+      .filter((item) => item.parentId)
+      .sort((a, b) => a.order - b.order)
+      .forEach((item) => {
+        const children = childrenByParent.get(item.parentId!) ?? [];
+        children.push({ ...item, path: this.menuPath(item) });
+        childrenByParent.set(item.parentId!, children);
+      });
+
+    return configs
+      .filter((item) => !item.parentId)
+      .sort((a, b) => a.order - b.order)
+      .map((item) => ({
+        ...item,
+        path: this.menuPath(item),
+        children: childrenByParent.get(item.id),
+      }));
+  }
+
+  private resolvePage(
+    menuId: string,
+    menus: MenuConfig[],
+    widgets: WidgetConfig[],
+    layouts: LayoutConfig[],
+  ): ResolvedPage | null {
+    const menu = menus.find((item) => item.id === menuId);
+    if (!menu) return null;
+
+    const layout = layouts.find((item) => item.menuId === menu.id);
+    if (!layout) return null;
+
+    const widgetsById = new Map(widgets.map((widget) => [widget.id, widget]));
+    return {
+      layoutId: layout.id,
+      path: this.menuPath(menu),
+      title: layout.title,
+      eyebrow: layout.eyebrow,
+      columns: layout.presentation.columns,
+      gap: layout.presentation.gap,
+      widgets: layout.widgetIds
+        .map((widgetId) => widgetsById.get(widgetId))
+        .filter((widget): widget is WidgetConfig => widget !== undefined),
+    };
+  }
+}

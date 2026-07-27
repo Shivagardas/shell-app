@@ -1,0 +1,21 @@
+<section class="widget" [style.min-height.px]="widget.height ?? 420">
+  <header>
+    <div>
+      <span class="widget-kind">{{ widget.type }}</span>
+      <h2>{{ widget.title }}</h2>
+      @if (widget.description) {
+        <p>{{ widget.description }}</p>
+      }
+    </div>
+    <button type="button" title="Widget actions"><lucide-icon name="ellipsis" [size]="18" /></button>
+  </header>
+
+  <div class="widget-body">
+    @switch (widget.type) {
+      @case ('native') { <app-native-widget [config]="asNative(widget)" /> }
+      @case ('mfe') { <app-mfe-widget [config]="asMfe(widget)" /> }
+      @case ('iframe') { <app-iframe-widget [config]="asIframe(widget)" /> }
+      @case ('power-bi') { <app-power-bi-widget [config]="asPowerBi(widget)" /> }
+    }
+  </div>
+</section>

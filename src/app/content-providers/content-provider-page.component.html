@@ -1,0 +1,11 @@
+@if (viewModel$ | async; as viewModel) {
+  <app-layout
+    [model]="{
+      config: viewModel.settings,
+      menu: viewModel.menu,
+      page: viewModel.page,
+      activePath: viewModel.activePath
+    }"
+    (navigate)="config.navigate($event)"
+  />
+}

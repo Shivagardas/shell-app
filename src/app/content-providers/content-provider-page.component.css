@@ -1,0 +1,50 @@
+.loading-state,
+.error-state {
+  min-height: 100vh;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 13px;
+  background: #f5f7f8;
+  color: #24333d;
+}
+
+.loading-mark {
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  border-radius: 8px;
+  background: #0f665b;
+  color: white;
+}
+
+.loading-state strong,
+.error-state strong {
+  font-size: 14px;
+}
+
+.loading-bar {
+  width: 160px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 2px;
+  background: #dce4e6;
+}
+
+.loading-bar i {
+  width: 45%;
+  height: 100%;
+  display: block;
+  background: #178171;
+  animation: load 900ms ease-in-out infinite alternate;
+}
+
+.error-state {
+  color: #a7363d;
+}
+
+@keyframes load {
+  from { transform: translateX(-10%); }
+  to { transform: translateX(135%); }
+}
