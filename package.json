@@ -7,7 +7,7 @@
     "start:shell": "ng serve shell-app --port 4200",
     "start:mfe": "ng serve enterprise-mfe --port 4201",
     "build": "ng build shell-app && ng build enterprise-mfe",
-    "build:pages": "ng build enterprise-mfe --configuration production && ng build shell-app --base-href /shell-app/ && node scripts/prepare-pages.mjs",
+    "build:pages": "ng build enterprise-mfe --configuration production --base-href /shell-app/mfe/ && ng build shell-app --base-href /shell-app/ && node scripts/prepare-pages.mjs",
     "watch": "ng build --watch --configuration development",
     "test": "ng test shell-app",
     "e2e": "playwright test",
