@@ -74,4 +74,6 @@
       </div>
     </main>
   </div>
+
+  <app-shell-assistant [menus]="model.menu" (navigate)="navigate.emit($event)" />
 </div>

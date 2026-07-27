@@ -1,0 +1,48 @@
+<button
+  type="button"
+  class="assistant-trigger"
+  [attr.aria-expanded]="open()"
+  aria-controls="shell-assistant-panel"
+  title="Open shell assistant"
+  (click)="open.set(!open())"
+>
+  <lucide-icon name="message-square" [size]="18" />
+  <span>Shell assistant</span>
+</button>
+
+@if (open()) {
+  <section id="shell-assistant-panel" class="assistant-panel" aria-label="Shell assistant">
+    <header>
+      <span class="assistant-mark"><lucide-icon name="bot" [size]="18" /></span>
+      <span><strong>Shell assistant</strong><small>Configuration command center</small></span>
+      <button type="button" title="Close assistant" (click)="open.set(false)">
+        <lucide-icon name="x" [size]="17" />
+      </button>
+    </header>
+
+    <div class="messages" aria-live="polite">
+      @for (message of messages(); track $index) {
+        <p [class.user-message]="message.role === 'user'">{{ message.text }}</p>
+      }
+    </div>
+
+    <div class="suggestions" aria-label="Suggested commands">
+      <button type="button" (click)="use('what can this app do')">Explain the shell</button>
+      <button type="button" (click)="use('list menus')">List menus</button>
+      <button type="button" (click)="use('add application to Banking')">Add application</button>
+    </div>
+
+    <form (ngSubmit)="submit()">
+      <input
+        name="command"
+        [(ngModel)]="command"
+        aria-label="Assistant command"
+        autocomplete="off"
+        placeholder="Type a command..."
+      />
+      <button type="submit" title="Run command" [disabled]="!command.trim()">
+        <lucide-icon name="send" [size]="16" />
+      </button>
+    </form>
+  </section>
+}

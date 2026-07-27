@@ -1,5 +1,6 @@
 import { Component, Input, output, signal } from '@angular/core';
 import { LucideAngularModule } from 'lucide-angular';
+import { ShellAssistantComponent } from '../assistant/shell-assistant.component';
 import { MenuItem, ResolvedPage, ShellSettings } from '../core/models/shell-config';
 import { MenuComponent } from '../menu/menu.component';
 import { WidgetHostComponent } from '../widgets/widget-host.component';
@@ -14,7 +15,7 @@ export interface LayoutViewModel {
 @Component({
   selector: 'app-layout',
   standalone: true,
-  imports: [LucideAngularModule, MenuComponent, WidgetHostComponent],
+  imports: [LucideAngularModule, MenuComponent, WidgetHostComponent, ShellAssistantComponent],
   templateUrl: './layout.component.html',
   styleUrl: './layout.component.css',
 })

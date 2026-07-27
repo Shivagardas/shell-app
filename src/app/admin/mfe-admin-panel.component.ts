@@ -122,14 +122,42 @@ export class MfeAdminPanelComponent {
   menuColumns: 1 | 2 | 3 = 1;
 
   constructor() {
-    const target = this.route.snapshot.queryParamMap.get('target');
-    if (
-      this.route.snapshot.queryParamMap.get('mode') === 'application' &&
-      target &&
-      this.targetMenus.some((menu) => menu.id === target)
-    ) {
-      this.targetMenuId = target;
-    }
+    this.route.queryParamMap.subscribe((params) => {
+      const mode = params.get('mode');
+      if (mode === 'application') {
+        this.activeTab.set('widgets');
+        const target = params.get('target');
+        if (target && this.targetMenus.some((menu) => menu.id === target)) {
+          this.targetMenuId = target;
+        }
+        const applicationId = params.get('editApplication');
+        const widget = this.config.widgetConfigs.value.find((item) => item.id === applicationId);
+        const layout = this.config.layoutConfigs.value.find((item) =>
+          item.widgetIds.includes(applicationId ?? ''),
+        );
+        if (widget) this.editWidget(widget, layout?.menuId ?? '');
+        return;
+      }
+
+      if (mode === 'menu') {
+        this.activeTab.set('menus');
+        const editMenuId = params.get('editMenu');
+        const menu = this.config.menuConfigs.value.find((item) => item.id === editMenuId);
+        if (menu) {
+          this.editMenu(menu);
+          return;
+        }
+
+        const newMenuId = params.get('newMenu');
+        const newMenuLabel = params.get('label');
+        if (newMenuId) {
+          this.resetMenu();
+          this.menuId = newMenuId;
+          this.menuLabel = newMenuLabel || newMenuId;
+          this.menuTitle = newMenuLabel || newMenuId;
+        }
+      }
+    });
   }
 
   get targetMenus(): MenuConfig[] {

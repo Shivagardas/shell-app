@@ -92,6 +92,20 @@ test.describe('shell navigation and runtime renderers', () => {
 });
 
 test.describe('admin configuration console', () => {
+  test('uses assistant commands to explain and prepare configuration', async ({ page }) => {
+    await openShell(page);
+    await page.getByRole('button', { name: 'Shell assistant' }).click();
+    await page.getByRole('button', { name: 'Explain the shell' }).click();
+    await expect(page.getByText('One page can mix Webpack MFEs')).toBeVisible();
+
+    await page.getByLabel('Assistant command').fill('edit menu Component lab');
+    await page.getByRole('button', { name: 'Run command' }).click();
+    await expect(page).toHaveURL(/\/menu\/admin\?mode=menu&editMenu=component-lab/);
+    await expect(page.getByRole('tab', { name: 'Menus' })).toHaveAttribute('aria-selected', 'true');
+    await expect(page.getByLabel('Menu ID Required')).toHaveValue('component-lab');
+    await expect(page.getByLabel('Navigation label Required')).toHaveValue('Component lab');
+  });
+
   test('opens Add application with the current menu selected', async ({ page }) => {
     await openComponentLab(page, 'Enterprise UI');
     await page.getByRole('button', { name: 'Add application' }).click();
