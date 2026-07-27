@@ -54,7 +54,15 @@ export const LAYOUT_CONFIGS: LayoutConfig[] = [
     menuId: 'ui-patterns',
     title: 'Enterprise UI patterns',
     eyebrow: 'Component lab / Reusable Webpack modules',
-    widgetIds: ['forms-mfe', 'banking-mfe', 'catalog-mfe', 'html-guidance'],
+    widgetIds: [
+      'forms-mfe',
+      'banking-mfe',
+      'insight-chart-mfe',
+      'billing-summary-mfe',
+      'catalog-mfe',
+      'framework-neutral-board',
+      'html-guidance',
+    ],
     presentation: { columns: 1, gap: 18 },
   },
   {

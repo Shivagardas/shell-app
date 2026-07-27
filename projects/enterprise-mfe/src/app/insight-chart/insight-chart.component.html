@@ -1,0 +1,16 @@
+<section>
+  <header>
+    <div><span>{{ eyebrow }}</span><h2>{{ title }}</h2><p>Series, labels, units, and context are supplied through runtime inputs.</p></div>
+    <div class="total"><small>Period total</small><strong>{{ unit }}{{ total | number }}</strong></div>
+  </header>
+  <div class="chart" role="img" [attr.aria-label]="title">
+    @for (point of points; track point.label) {
+      <div class="column">
+        <strong>{{ unit }}{{ point.value | number }}</strong>
+        <span class="track"><i [style.height.%]="point.value / maximum * 100"></i></span>
+        <small>{{ point.label }}</small>
+      </div>
+    }
+  </div>
+  <footer><span>Input contract</span><code>title + unit + points[]</code><em>Remote component</em></footer>
+</section>

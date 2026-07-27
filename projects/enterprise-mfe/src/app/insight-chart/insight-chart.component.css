@@ -1,0 +1,19 @@
+:host { display: block; color: #263640; font-family: Inter, Arial, sans-serif; }
+section { min-height: 390px; padding: 25px 27px 20px; box-sizing: border-box; }
+header { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; }
+header span { color: #167568; font-size: 9px; font-weight: 800; }
+h2 { margin: 5px 0 6px; font-size: 19px; letter-spacing: 0; }
+p { margin: 0; color: #77848c; font-size: 10px; }
+.total { min-width: 130px; padding: 10px 12px; border-left: 3px solid #277b70; background: #f1f7f5; }
+.total small, .total strong { display: block; }
+.total small { color: #7c898f; font-size: 8px; font-weight: 700; text-transform: uppercase; }
+.total strong { margin-top: 5px; color: #23433e; font-size: 19px; }
+.chart { height: 235px; display: grid; grid-template-columns: repeat(auto-fit, minmax(44px, 1fr)); align-items: end; gap: 14px; padding: 26px 9px 0; border-bottom: 1px solid #dfe6e8; }
+.column { height: 100%; display: grid; grid-template-rows: 20px 1fr 27px; align-items: end; justify-items: center; }
+.column strong { color: #5b6a73; font-size: 8px; font-weight: 700; }
+.track { width: min(38px, 70%); height: 100%; display: flex; align-items: end; background: #edf2f2; }
+.track i { width: 100%; min-height: 3px; background: #257d71; }
+.column small { align-self: center; color: #7c8991; font-size: 9px; }
+footer { min-height: 42px; display: flex; align-items: center; gap: 10px; color: #7b878e; font-size: 9px; }
+footer code { padding: 4px 6px; border-radius: 4px; background: #edf2f3; color: #375a55; }
+footer em { margin-left: auto; color: #167568; font-style: normal; font-weight: 750; }

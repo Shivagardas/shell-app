@@ -1,4 +1,10 @@
-export type WidgetType = 'native' | 'mfe' | 'iframe' | 'power-bi' | 'html';
+export type WidgetType =
+  | 'native'
+  | 'mfe'
+  | 'web-component'
+  | 'iframe'
+  | 'power-bi'
+  | 'html';
 
 export interface ShellSettings {
   appName: string;
@@ -60,6 +66,13 @@ export interface IframeWidgetConfig extends BaseWidgetConfig {
   allow?: string;
 }
 
+export interface WebComponentWidgetConfig extends BaseWidgetConfig {
+  type: 'web-component';
+  scriptUrl: string;
+  tagName: string;
+  properties?: Record<string, unknown>;
+}
+
 export interface PowerBiWidgetConfig extends BaseWidgetConfig {
   type: 'power-bi';
   embedUrl: string;
@@ -75,6 +88,7 @@ export interface HtmlWidgetConfig extends BaseWidgetConfig {
 export type WidgetConfig =
   | NativeWidgetConfig
   | MfeWidgetConfig
+  | WebComponentWidgetConfig
   | IframeWidgetConfig
   | PowerBiWidgetConfig
   | HtmlWidgetConfig;

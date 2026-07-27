@@ -91,11 +91,11 @@
 
 fieldset { margin: 5px 0 19px; padding: 0; border: 0; }
 legend { margin-bottom: 7px; color: #687680; font-size: 10px; font-weight: 700; }
-.type-control { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); border: 1px solid #d5dee2; border-radius: 6px; overflow: hidden; }
+.type-control { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border: 1px solid #d5dee2; border-radius: 6px; overflow: hidden; }
 .type-control button { min-height: 42px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border: 0; border-right: 1px solid #d5dee2; background: #f8fafb; color: #596872; cursor: pointer; font: inherit; font-size: 9px; font-weight: 700; }
 .type-control button:last-child { border-right: 0; }
 .type-control button.active { background: #e3f0ed; color: #0c665a; box-shadow: inset 0 -2px #167568; }
-.preset-control { display: grid; grid-template-columns: repeat(3, 1fr); border: 1px solid #d5dee2; border-radius: 6px; overflow: hidden; }
+.preset-control { display: grid; grid-template-columns: repeat(5, 1fr); border: 1px solid #d5dee2; border-radius: 6px; overflow: hidden; }
 .preset-control button { min-height: 34px; border: 0; border-right: 1px solid #d5dee2; background: #f8fafb; color: #596872; cursor: pointer; font: inherit; font-size: 10px; font-weight: 700; }
 .preset-control button:last-child { border-right: 0; }
 .preset-control button.active { background: #e3f0ed; color: #0c665a; box-shadow: inset 0 -2px #167568; }

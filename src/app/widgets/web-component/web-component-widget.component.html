@@ -1,0 +1,6 @@
+<div #host class="web-component-host"></div>
+@if (state === 'loading') {
+  <div class="state"><strong>Loading framework-neutral application</strong><span>{{ config.tagName }}</span></div>
+} @else if (state === 'error') {
+  <div class="state error"><strong>Web Component could not load</strong><span>{{ errorMessage }}</span></div>
+}

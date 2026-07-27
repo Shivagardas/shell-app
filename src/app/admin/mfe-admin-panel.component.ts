@@ -18,6 +18,7 @@ import {
   MfeWidgetConfig,
   NativeWidgetConfig,
   PowerBiWidgetConfig,
+  WebComponentWidgetConfig,
   WidgetConfig,
   WidgetType,
 } from '../core/models/shell-config';
@@ -26,6 +27,7 @@ import { CpbConfigService } from '../service/cpb-config.service';
 import { HtmlWidgetComponent } from '../widgets/html/html-widget.component';
 import { IframeWidgetComponent } from '../widgets/iframe/iframe-widget.component';
 import { PowerBiWidgetComponent } from '../widgets/power-bi/power-bi-widget.component';
+import { WebComponentWidgetComponent } from '../widgets/web-component/web-component-widget.component';
 
 interface ComponentPreset {
   label: string;
@@ -45,6 +47,7 @@ type AdminTab = 'widgets' | 'menus';
     HtmlWidgetComponent,
     IframeWidgetComponent,
     PowerBiWidgetComponent,
+    WebComponentWidgetComponent,
   ],
   templateUrl: './mfe-admin-panel.component.html',
   styleUrl: './mfe-admin-panel.component.css',
@@ -59,6 +62,7 @@ export class MfeAdminPanelComponent {
 
   readonly widgetTypes: { type: WidgetType; label: string; icon: string }[] = [
     { type: 'mfe', label: 'Webpack MFE', icon: 'blocks' },
+    { type: 'web-component', label: 'Web Component', icon: 'component' },
     { type: 'iframe', label: 'Iframe', icon: 'panels-top-left' },
     { type: 'power-bi', label: 'Power BI', icon: 'file-chart-column' },
     { type: 'html', label: 'HTML', icon: 'code-2' },
@@ -83,6 +87,18 @@ export class MfeAdminPanelComponent {
       componentName: 'ContentCatalogComponent',
       description: 'Responsive image and description content for any domain.',
       inputs: { collectionId: 'featured-properties', pageSize: 3 },
+    },
+    {
+      label: 'Insight chart',
+      componentName: 'InsightChartComponent',
+      description: 'Configurable series, labels, and units for operational trends.',
+      inputs: { title: 'Monthly revenue', unit: '$' },
+    },
+    {
+      label: 'Billing summary',
+      componentName: 'BillingSummaryComponent',
+      description: 'Reusable statement lines, totals, status, and payment actions.',
+      inputs: { title: 'Current billing statement', currency: 'USD' },
     },
   ];
 
@@ -112,6 +128,13 @@ export class MfeAdminPanelComponent {
   accessToken = '';
   htmlContent = '<h2>API content</h2><p>This trusted HTML is supplied by the widget record.</p>';
   nativeView: NativeWidgetConfig['view'] = 'overview';
+  webComponentScriptUrl = 'web-components/status-board.js';
+  webComponentTagName = 'enterprise-status-board';
+  webComponentPropertiesJson = JSON.stringify(
+    { heading: 'Release control', environment: 'Production' },
+    null,
+    2,
+  );
 
   menuId = '';
   menuLabel = '';
@@ -264,6 +287,10 @@ export class MfeAdminPanelComponent {
       this.moduleName = widget.moduleName;
       this.componentName = widget.componentName;
       this.inputsJson = JSON.stringify(widget.inputs ?? {}, null, 2);
+    } else if (widget.type === 'web-component') {
+      this.webComponentScriptUrl = widget.scriptUrl;
+      this.webComponentTagName = widget.tagName;
+      this.webComponentPropertiesJson = JSON.stringify(widget.properties ?? {}, null, 2);
     } else if (widget.type === 'iframe') {
       this.iframeUrl = widget.url;
     } else if (widget.type === 'power-bi') {
@@ -298,6 +325,13 @@ export class MfeAdminPanelComponent {
     this.moduleName = 'EnterpriseWidgetsModule';
     this.componentName = 'DynamicTableComponent';
     this.inputsJson = JSON.stringify(this.presets[0].inputs, null, 2);
+    this.webComponentScriptUrl = 'web-components/status-board.js';
+    this.webComponentTagName = 'enterprise-status-board';
+    this.webComponentPropertiesJson = JSON.stringify(
+      { heading: 'Release control', environment: 'Production' },
+      null,
+      2,
+    );
     this.clearPreview();
   }
 
@@ -417,6 +451,22 @@ export class MfeAdminPanelComponent {
             url: this.iframeUrl.trim(),
             sandbox: 'allow-scripts allow-same-origin allow-forms',
           } satisfies IframeWidgetConfig;
+        case 'web-component': {
+          const properties = JSON.parse(this.webComponentPropertiesJson) as unknown;
+          if (!properties || Array.isArray(properties) || typeof properties !== 'object') {
+            throw new Error('Web Component properties must be a JSON object.');
+          }
+          if (!this.webComponentScriptUrl.trim() || !this.webComponentTagName.trim()) {
+            throw new Error('Script URL and custom element tag are required.');
+          }
+          return {
+            ...base,
+            type: 'web-component',
+            scriptUrl: this.webComponentScriptUrl.trim(),
+            tagName: this.webComponentTagName.trim(),
+            properties: properties as Record<string, unknown>,
+          } satisfies WebComponentWidgetConfig;
+        }
         case 'power-bi':
           if (!this.powerBiUrl.trim() || !this.reportId.trim()) {
             throw new Error('Power BI embed URL and report ID are required.');

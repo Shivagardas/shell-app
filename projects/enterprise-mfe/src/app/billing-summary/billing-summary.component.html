@@ -1,0 +1,20 @@
+<section>
+  <header>
+    <div><span>CONFIGURABLE BILLING COMPONENT</span><h2>{{ title }}</h2><p>{{ account }}</p></div>
+    <em>{{ status }}</em>
+  </header>
+  <div class="lines">
+    <div class="line heading"><span>Description</span><span>Amount</span></div>
+    @for (line of lines; track line.label) {
+      <div class="line">
+        <span><strong>{{ line.label }}</strong><small>{{ line.detail }}</small></span>
+        <strong>{{ line.amount | currency: currency }}</strong>
+      </div>
+    }
+  </div>
+  <footer>
+    <span><small>Payment due</small><strong>{{ dueDate }}</strong></span>
+    <span class="total"><small>Statement total</small><strong>{{ total | currency: currency }}</strong></span>
+    <button type="button">Review statement</button>
+  </footer>
+</section>

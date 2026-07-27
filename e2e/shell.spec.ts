@@ -54,9 +54,14 @@ test.describe('shell navigation and runtime renderers', () => {
     await openComponentLab(page, 'Enterprise UI');
     await expect(page.getByRole('heading', { name: 'Customer and account search' })).toBeVisible();
     await expect(page.getByText('Northstar Logistics')).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Claims processed by month' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Infrastructure statement' })).toBeVisible();
     await expect(page.getByRole('heading', { name: 'Featured properties' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Release control' })).toBeVisible();
     await expectInsideWidget(page, 'enterprise-filter-form');
     await expectInsideWidget(page, 'enterprise-dynamic-table');
+    await expectInsideWidget(page, 'enterprise-insight-chart');
+    await expectInsideWidget(page, 'enterprise-billing-summary');
     await expectInsideWidget(page, 'enterprise-content-catalog');
   });
 
@@ -121,6 +126,10 @@ test.describe('admin configuration console', () => {
     await page.getByRole('button', { name: 'Iframe' }).click();
     await page.getByRole('button', { name: 'Validate & preview' }).click();
     await expect(page.getByText('The selected renderer is shown in the preview.')).toBeVisible();
+
+    await page.getByRole('button', { name: 'Web Component' }).click();
+    await page.getByRole('button', { name: 'Validate & preview' }).click();
+    await expect(page.getByRole('heading', { name: 'Release control' })).toBeVisible();
 
     await page.getByRole('button', { name: 'Power BI' }).click();
     await page.getByRole('button', { name: 'Validate & preview' }).click();

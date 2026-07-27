@@ -95,6 +95,11 @@
               <label><span>Component export</span><input name="componentName" [(ngModel)]="componentName" /></label>
               <label class="wide"><span>Component inputs <em>JSON</em></span><textarea name="inputsJson" rows="6" [(ngModel)]="inputsJson" spellcheck="false"></textarea></label>
             }
+            @case ('web-component') {
+              <label class="wide"><span>JavaScript module URL <em>Required</em></span><input name="webComponentScriptUrl" [(ngModel)]="webComponentScriptUrl" /><small>Can be produced by React, Vue, Angular, Lit, or vanilla JavaScript.</small></label>
+              <label class="wide"><span>Custom element tag <em>Required</em></span><input name="webComponentTagName" [(ngModel)]="webComponentTagName" /></label>
+              <label class="wide"><span>Element properties <em>JSON</em></span><textarea name="webComponentPropertiesJson" rows="6" [(ngModel)]="webComponentPropertiesJson" spellcheck="false"></textarea></label>
+            }
             @case ('iframe') {
               <label class="wide"><span>Application URL <em>Required</em></span><input name="iframeUrl" [(ngModel)]="iframeUrl" /><small>The shell applies its fixed sandbox policy.</small></label>
             }
@@ -135,6 +140,7 @@
         @if (preview(); as previewWidget) {
           @switch (previewWidget.type) {
             @case ('iframe') { <div class="standard-preview"><app-iframe-widget [config]="previewWidget" /></div> }
+            @case ('web-component') { <div class="standard-preview"><app-web-component-widget [config]="previewWidget" /></div> }
             @case ('power-bi') { <div class="standard-preview"><app-power-bi-widget [config]="previewWidget" /></div> }
             @case ('html') { <div class="standard-preview html-preview"><app-html-widget [config]="previewWidget" /></div> }
             @case ('native') { <div class="empty-preview"><lucide-icon name="component" [size]="25" /><strong>Native view is valid</strong><p>Publish it to inspect the shell-owned component in its destination layout.</p></div> }

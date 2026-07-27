@@ -1,7 +1,8 @@
 # Nexus application shell
 
 Configuration-driven Angular shell for hosting native widgets, Webpack Module
-Federation applications, sandboxed iframes, and Power BI reports.
+Federation applications, framework-neutral Web Components, sandboxed iframes,
+and Power BI reports.
 
 ## Why this architecture
 
@@ -14,6 +15,7 @@ adding a feature-specific import or route.
 The same shell can therefore compose:
 
 - Angular components and NgModules exposed through Webpack Module Federation
+- React, Vue, Lit, Angular, or JavaScript applications packaged as Web Components
 - Independently hosted applications isolated in sandboxed iframes
 - Power BI reports using an API-issued embed configuration
 - Trusted informational HTML returned by a content API
@@ -35,13 +37,15 @@ flowchart LR
 
 [Open the application](https://shivagardas.github.io/shell-app/) or go directly
 to the [MFE admin registry](https://shivagardas.github.io/shell-app/menu/admin).
+The included remote also runs as a standalone
+[component catalog](https://shivagardas.github.io/shell-app/mfe/).
 
 The **Component lab** section demonstrates reusable modules across common
 enterprise domains:
 
 | Route | Industry pattern | Delivery |
 | --- | --- | --- |
-| `/menu/component-lab/ui-patterns` | Forms, dropdowns, tables, and image catalogs | Webpack MFE previews + sanitized HTML |
+| `/menu/component-lab/ui-patterns` | Forms, tables, charts, billing, catalogs, and release status | Individual/module Webpack exports + Web Component + HTML |
 | `/menu/component-lab/healthcare` | Patient worklist and care KPIs | Webpack Module Federation preview + native |
 | `/menu/component-lab/banking` | Searchable transaction investigation table | Webpack Module Federation preview |
 | `/menu/component-lab/hospitality` | Responsive image and content catalog | Native reusable component |
@@ -56,7 +60,7 @@ the configured local demo view as an offline fallback.
 
 1. Run `npm install` and `npm start`.
 2. Open `http://localhost:4200/menu/admin`.
-3. Choose **Dynamic table**, **Filter form**, or **Content catalog**.
+3. Choose a table, filter form, content catalog, insight chart, or billing summary.
 4. Keep the included `enterpriseUi` remote values and edit the JSON inputs.
 5. Select **Validate & preview** to load the real remote export.
 6. Choose a destination and select **Publish to page**.
@@ -143,11 +147,27 @@ Components can be standalone or exported by an NgModule. Public inputs form the
 runtime contract, so prefer typed, domain-neutral inputs such as `columns`,
 `rows`, `filters`, `currency`, or `collectionId`.
 
+The included remote demonstrates both supported exposure styles:
+
+```js
+exposes: {
+  './EnterpriseWidgetsModule': './src/app/enterprise-widgets.module.ts',
+  './DynamicTable': './src/app/dynamic-table.component.ts',
+  './InsightChart': './src/app/insight-chart.component.ts'
+}
+```
+
+Use an aggregate module when related components share one release contract.
+Use an individual exposure when the shell should download and version a
+component independently.
+
 ### 2. Deploy the remote
 
 Deploy the MFE and make `remoteEntry.js` and its lazy chunks reachable from the
-shell origin. Configure CORS, HTTPS, cache headers, and a stable versioned URL
-according to the hosting platform.
+shell origin. Static hosting such as Azure Static Web Apps, S3/CloudFront,
+Cloudflare Pages, Netlify, or GitHub Pages can serve these files. Configure
+CORS, HTTPS, and immutable versioned URLs such as
+`https://cdn.example.com/orders/2.4.1/remoteEntry.js`.
 
 ### 3. Register a widget
 
@@ -219,7 +239,7 @@ interface LayoutConfig {
 
 interface WidgetConfig {
   id: string;
-  type: 'native' | 'mfe' | 'iframe' | 'power-bi' | 'html';
+  type: 'native' | 'mfe' | 'web-component' | 'iframe' | 'power-bi' | 'html';
 }
 ```
 
@@ -245,7 +265,7 @@ page streams.
 
 Open `/menu/admin` to manage the shell's live configuration:
 
-1. Add, edit, preview, move, or delete MFE, iframe, Power BI, HTML, and native widgets.
+1. Add, edit, preview, move, or delete MFE, Web Component, iframe, Power BI, HTML, and native applications.
 2. Register a Webpack `remoteEntry`, exposed module, component, and JSON inputs.
 3. Create top-level or child menus together with their page layout.
 4. Edit navigation labels, parent relationships, ordering, and layout columns.
@@ -293,6 +313,7 @@ Widget types:
 - `iframe`: a URL rendered with the shell's fixed security policy
 - `power-bi`: `embedUrl`, `reportId`, and an API-issued `accessToken`
 - `mfe`: `remoteEntry`, `remoteName`, `exposedModule`, and `componentName`
+- `web-component`: JavaScript module URL, custom element tag, and JSON properties
 - `html`: sanitized, non-executable content from an approved content API
 
 ## Renderer registry
@@ -307,6 +328,7 @@ Built-in registrations:
 ```text
 native    -> NativeWidgetComponent
 mfe       -> MfeWidgetComponent
+web-component -> WebComponentWidgetComponent
 iframe    -> IframeWidgetComponent
 power-bi  -> PowerBiWidgetComponent
 html      -> HtmlWidgetComponent
@@ -345,12 +367,18 @@ included example, preventing duplicate framework runtimes.
 ## Included Webpack remote
 
 `projects/enterprise-mfe` is a complete Angular remote application and component
-catalog. Its Webpack configuration exposes one module:
+catalog. Its Webpack configuration exposes an aggregate module and each major
+component independently:
 
 ```js
 exposes: {
   './EnterpriseWidgetsModule':
-    './projects/enterprise-mfe/src/app/enterprise-widgets.module.ts'
+    './projects/enterprise-mfe/src/app/enterprise-widgets.module.ts',
+  './DynamicTable': './projects/enterprise-mfe/src/app/dynamic-table/dynamic-table.component.ts',
+  './FilterForm': './projects/enterprise-mfe/src/app/filter-form/filter-form.component.ts',
+  './ContentCatalog': './projects/enterprise-mfe/src/app/content-catalog/content-catalog.component.ts',
+  './InsightChart': './projects/enterprise-mfe/src/app/insight-chart/insight-chart.component.ts',
+  './BillingSummary': './projects/enterprise-mfe/src/app/billing-summary/billing-summary.component.ts'
 }
 ```
 
@@ -360,12 +388,38 @@ That module exports:
 FilterFormComponent
 DynamicTableComponent
 ContentCatalogComponent
+InsightChartComponent
+BillingSummaryComponent
 ```
 
 The shell selects an export through `componentName` and supplies the configured
 `inputs`. For example, `DynamicTableComponent` renders banking transactions or
 a healthcare patient worklist from different `columns` and `rows`; the remote
 component code does not change.
+
+## Framework-neutral applications
+
+Use the `web-component` renderer when a feature is produced by React, Vue, Lit,
+Angular, or plain JavaScript but should integrate more closely than an iframe.
+The shell loads the JavaScript module, waits for its custom element registration,
+creates the element, and applies API-defined properties:
+
+```json
+{
+  "id": "release-board",
+  "type": "web-component",
+  "scriptUrl": "https://cdn.example.com/release-board/1.3.0/index.js",
+  "tagName": "enterprise-release-board",
+  "properties": {
+    "environment": "Production",
+    "heading": "Release control"
+  }
+}
+```
+
+Web Components provide a small framework-neutral contract and optional Shadow
+DOM style isolation. Use an iframe instead when the application requires a
+separate security boundary, browsing context, or independent authentication.
 
 The remote can also run independently at `http://localhost:4201`, where it acts
 as a visual catalog for teams developing reusable components.
@@ -401,10 +455,10 @@ src/app/
   layout/              # responsive shell chrome
   menu/                # nested navigation
   service/             # API adapter and central config store
-  widgets/             # native, MFE, iframe, and Power BI renderers
+  widgets/             # native, MFE, Web Component, iframe, and Power BI renderers
 projects/enterprise-mfe/
-  src/app/              # exposed form, table, and content components
-  webpack.config.js     # EnterpriseWidgetsModule exposure
+  src/app/              # exposed forms, tables, charts, billing, and content
+  webpack.config.js     # individual and aggregate component exposures
 ```
 
 ## Verification

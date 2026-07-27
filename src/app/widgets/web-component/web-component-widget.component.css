@@ -1,0 +1,5 @@
+:host, .web-component-host { min-width: 0; display: block; }
+.state { min-height: 220px; display: grid; place-items: center; align-content: center; gap: 7px; color: #718079; text-align: center; }
+.state strong { color: #34454d; font-size: 12px; }
+.state span { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 9px; }
+.state.error { color: #a53a43; }

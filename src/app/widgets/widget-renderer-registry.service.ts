@@ -5,12 +5,14 @@ import { IframeWidgetComponent } from './iframe/iframe-widget.component';
 import { MfeWidgetComponent } from './mfe/mfe-widget.component';
 import { NativeWidgetComponent } from './native/native-widget.component';
 import { PowerBiWidgetComponent } from './power-bi/power-bi-widget.component';
+import { WebComponentWidgetComponent } from './web-component/web-component-widget.component';
 
 @Injectable({ providedIn: 'root' })
 export class WidgetRendererRegistryService {
   private readonly renderers = new Map<WidgetType, Type<unknown>>([
     ['native', NativeWidgetComponent],
     ['mfe', MfeWidgetComponent],
+    ['web-component', WebComponentWidgetComponent],
     ['iframe', IframeWidgetComponent],
     ['power-bi', PowerBiWidgetComponent],
     ['html', HtmlWidgetComponent],
