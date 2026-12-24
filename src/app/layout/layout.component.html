@@ -45,7 +45,9 @@
         <div class="finder">
           <lucide-icon name="search" [size]="17" />
           <input #field autofocus type="search" aria-label="Find a page" placeholder="Find a page"
-            [value]="query()" (input)="query.set(field.value)" (keydown.enter)="openDestination(destinations[0])" />
+            [value]="query()" (input)="query.set(field.value)"
+            (keydown.escape)="$event.preventDefault(); searchDialog.close()"
+            (keydown.enter)="openDestination(destinations[0])" />
           <button type="button" aria-label="Close search" (click)="searchDialog.close()">
             <lucide-icon name="x" [size]="17" />
           </button>
