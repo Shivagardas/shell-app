@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shiva Gardas • UI Architect &amp; Full-Stack Engineer</title>
+  <meta name="description" content="Explore Shiva Gardas’s frontend architecture work. Run Nexus, an Angular and TypeScript micro-frontend shell, and trace a widget from configuration to screen.">
+  <meta name="theme-color" content="#f7f8f2">
+  <meta property="og:title" content="Shiva Gardas • UI Architect &amp; Full-Stack Engineer">
+  <meta property="og:description" content="A live micro-frontend shell, a guided code walkthrough and selected engineering work.">
+  <meta property="og:type" content="website">
+  <link rel="icon" type="image/svg+xml" href="../mark.svg">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <svg class="symbols" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="out" viewBox="0 0 20 20">
+      <path d="M4 16 16 4M5 4h11v11" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+    <symbol id="arrow" viewBox="0 0 20 20">
+      <path d="M2 10h16m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.8"/>
+    </symbol>
+  </svg>
+  <a href="#work" class="skip">Skip to selected work</a>
+  <header class="wrap" id="top">
+    <a class="wordmark" href="#top" aria-label="Shiva Gardas, back to top">
+      <img width="36" height="36" src="../mark.svg" alt=""> Shiva Gardas
+    </a>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#experience">Experience</a>
+      <a href="https://github.com/Shivagardas">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+      <a href="https://www.linkedin.com/in/shiva-gardas-0181101ba/">LinkedIn <svg aria-hidden="true"><use href="#out"/></svg></a>
+    </nav>
+  </header>
+  <main>
+    <section class="wrap hero" aria-labelledby="name">
+      <div class="intro">
+        <div class="kicker">UI architect &amp; full-stack engineer</div>
+        <h1 id="name">Shiva Gardas<span>.</span></h1>
+        <p class="lead">I build frontend platforms that let teams ship independently while keeping the product consistent.</p>
+        <p class="detail">At Voya, I designed a shell that loads micro-frontends at runtime. At Spectrum, I led Angular development across a shared Nx workspace.</p>
+        <div class="actions">
+          <a class="button" href="../">Launch Nexus <svg aria-hidden="true"><use href="#out"/></svg></a>
+          <a class="text-link" href="#work">Walk through the code <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+        </div>
+      </div>
+      <figure>
+        <img src="architecture.svg" width="560" height="472" alt="An exploded view of separate feature modules connected to a shared shell and its configuration.">
+      </figure>
+    </section>
+    <section class="work" id="work" aria-labelledby="project">
+      <div class="wrap">
+        <div class="project-head">
+          <div>
+            <div class="kicker">Selected work &nbsp; / &nbsp; Personal project</div>
+            <h2 id="project">Nexus</h2>
+            <p class="subhead">A configurable micro-frontend shell</p>
+          </div>
+          <p class="context">How can a team add a new feature without editing the host app? I built Nexus to explore that question. A registry describes each widget, and the shell selects a renderer at runtime.</p>
+        </div>
+        <div class="walkthrough">
+          <div class="steps">
+            <h3>Follow an account table from configuration to screen.</h3>
+            <p>Choose a step to inspect the implementation.</p>
+            <div class="choices" role="group" aria-label="Code walkthrough" hidden>
+              <button type="button" aria-pressed="true" data-step="record"><span>01</span> Define the widget</button>
+              <button type="button" aria-pressed="false" data-step="loader"><span>02</span> Load the remote</button>
+              <button type="button" aria-pressed="false" data-step="render"><span>03</span> Render the table</button>
+            </div>
+          </div>
+          <div class="editor" aria-live="polite">
+            <article id="record">
+              <h4>widgets.config.ts</h4>
+              <pre tabindex="0" aria-label="Widget configuration excerpt"><code><b>id</b>: <em>'runtime-angular-mfe'</em>,
+<b>title</b>: <em>'Federated account table'</em>,
+<b>type</b>: <em>'mfe'</em>,
+<b>exposedModule</b>: <em>'./DynamicTable'</em>,
+<b>componentName</b>: <em>'DynamicTableComponent'</em>,</code></pre>
+              <p>The record identifies a remote export and the component to create. The table’s columns and sample rows travel with the same record.</p>
+              <a href="https://github.com/Shivagardas/shell-app/blob/main/src/app/config/widgets.config.ts">View configuration <svg aria-hidden="true"><use href="#out"/></svg></a>
+            </article>
+            <article id="loader">
+              <h4>remote-module-loader.service.ts</h4>
+              <pre tabindex="0" aria-label="Container cache excerpt"><code><b>const</b> existing = <b>this</b>.loadedContainers.get(url);
+<b>if</b> (existing) <b>return</b> existing;
+
+<b>const</b> request = <b>this</b>.prepareContainer(url)
+  .catch((error: <b>unknown</b>) =&gt; {
+    <b>this</b>.loadedContainers.delete(url);
+    <b>throw</b> error;
+  });</code></pre>
+              <p>Widgets share a promise for the same remote entry. This prevents concurrent initialization. A failed setup clears the cache entry so the next request can retry.</p>
+              <a href="https://github.com/Shivagardas/shell-app/blob/main/src/app/core/services/remote-module-loader.service.ts">View loader <svg aria-hidden="true"><use href="#out"/></svg></a>
+            </article>
+            <article id="render">
+              <h4>mfe-widget.component.ts</h4>
+              <pre tabindex="0" aria-label="Component rendering excerpt"><code><b>const</b> host = <b>this</b>.host();
+host.clear();
+<b>this</b>.componentRef = host.createComponent(
+  component <b>as</b> Type&lt;<b>unknown</b>&gt;, {
+    environmentInjector: <b>this</b>.environmentInjector,
+  }
+);</code></pre>
+              <p>The Angular host creates the component from the export, then supplies its inputs. A separate widget can load a different export from the same remote.</p>
+              <a href="https://github.com/Shivagardas/shell-app/blob/main/src/app/widgets/mfe/mfe-widget.component.ts">View renderer <svg aria-hidden="true"><use href="#out"/></svg></a>
+            </article>
+          </div>
+        </div>
+        <div class="tours">
+          <a href="../menu/component-lab/runtime-gallery">
+            <strong>Runtime gallery <svg aria-hidden="true"><use href="#arrow"/></svg></strong>
+            See the account table alongside a custom element and an embedded application.
+          </a>
+          <a href="../menu/admin">
+            <strong>Application registry <svg aria-hidden="true"><use href="#arrow"/></svg></strong>
+            Preview and publish a widget in memory. Reload the page to restore the sample data.
+          </a>
+          <a href="https://github.com/Shivagardas/shell-app">
+            <strong>Source &amp; tests <svg aria-hidden="true"><use href="#out"/></svg></strong>
+            Inspect the Angular host, Webpack remote, Jasmine unit tests and Playwright scenarios.
+          </a>
+        </div>
+        <aside>
+          <span class="tag">Also on GitHub</span>
+          <div>
+            <h3>ProjectReviewer</h3>
+            <p>A student project submission prototype built with Next.js, React, TypeScript and Supabase. Students can sign in, submit a project and see its submission status.</p>
+          </div>
+          <a class="text-link" href="https://github.com/Shivagardas/ProjectReviewer">View prototype code <svg aria-hidden="true"><use href="#out"/></svg></a>
+        </aside>
+      </div>
+    </section>
+    <section class="wrap experience" id="experience" aria-labelledby="history">
+      <div class="kicker">Selected experience</div>
+      <h2 id="history">Engineering across teams</h2>
+      <dl>
+        <div>
+          <dt>Voya <small>UI Architect</small></dt>
+          <dd>I designed the host shell for dynamic micro-frontends, defined navigation and integration boundaries, and worked with teams on shared interface standards.</dd>
+        </div>
+        <div>
+          <dt>Charter / Spectrum <small>Lead Developer</small></dt>
+          <dd>I led Angular micro-frontend development in an Nx monorepo, reviewed designs and coached developers. I worked on JSON-driven interfaces and CMS content that varied by route.</dd>
+        </div>
+        <div>
+          <dt>FedEx <small>Lead UI Web Developer</small></dt>
+          <dd>I worked across the stack, connecting React interfaces with Java and Spring Boot services and integrating messaging with Azure Event Hubs.</dd>
+        </div>
+        <div>
+          <dt>USAA <small>Full Stack UI Developer</small></dt>
+          <dd>I built React and TypeScript interfaces for a benefits application, working with Redux-Saga and WCAG accessibility requirements.</dd>
+        </div>
+      </dl>
+    </section>
+  </main>
+  <footer>
+    <div class="wrap">
+      <div>
+        <span class="tag">Get in touch</span>
+        <h2>Let’s talk about frontend architecture.</h2>
+      </div>
+      <div class="actions">
+        <a class="button" href="https://www.linkedin.com/in/shiva-gardas-0181101ba/">LinkedIn <svg aria-hidden="true"><use href="#out"/></svg></a>
+        <a class="text-link" href="https://github.com/Shivagardas">GitHub <svg aria-hidden="true"><use href="#out"/></svg></a>
+      </div>
+    </div>
+  </footer>
+  <script src="walkthrough.js"></script>
+</body>
+</html>

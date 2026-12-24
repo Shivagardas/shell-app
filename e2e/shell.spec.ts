@@ -228,3 +228,23 @@ test.describe('admin configuration console', () => {
     await expect(page.getByRole('button', { name: 'E2E page updated' })).toHaveCount(0);
   });
 });
+
+test('workspace search filters nested pages, dismisses and navigates by keyboard', async ({ page }) => {
+  await openShell(page);
+  await page.keyboard.press('Control+k');
+  const dialog = page.getByRole('dialog', { name: 'Workspace pages' });
+  const field = dialog.getByRole('searchbox');
+  await expect(field).toBeFocused();
+  await field.fill('missing page');
+  await expect(dialog.getByRole('status')).toContainText('No matching pages');
+  await field.press('Escape');
+  await expect(dialog).toBeHidden();
+
+  await page.getByRole('button', { name: 'Search workspace' }).click();
+  await expect(field).toHaveValue('');
+  await field.fill('gallery');
+  await expect(dialog.getByRole('button', { name: 'Runtime gallery' })).toBeVisible();
+  await field.press('Enter');
+  await expect(dialog).toBeHidden();
+  await expect(page).toHaveURL(/\/menu\/component-lab\/runtime-gallery$/);
+});

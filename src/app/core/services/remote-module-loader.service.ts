@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { MfeWidgetConfig } from '../models/shell-config';
 
-type WebpackContainer = {
+export type WebpackContainer = {
   init(shareScope: unknown): Promise<void>;
   get(module: string): Promise<() => Record<string, unknown>>;
 };
@@ -23,25 +23,9 @@ declare const __webpack_share_scopes__:
 @Injectable({ providedIn: 'root' })
 export class RemoteModuleLoaderService {
   private readonly loadedContainers = new Map<string, Promise<WebpackContainer>>();
-  private readonly initializedContainers = new WeakSet<WebpackContainer>();
 
   async load(config: MfeWidgetConfig): Promise<Record<string, unknown>> {
     const container = await this.loadContainer(config.remoteEntry);
-    if (!this.initializedContainers.has(container)) {
-      const initializeSharing =
-        typeof __webpack_init_sharing__ === 'function'
-          ? __webpack_init_sharing__
-          : window.__webpack_init_sharing__;
-      if (initializeSharing) {
-        await initializeSharing('default');
-      }
-      const shareScope =
-        typeof __webpack_share_scopes__ !== 'undefined'
-          ? __webpack_share_scopes__.default
-          : window.__webpack_share_scopes__?.default;
-      await container.init(shareScope ?? {});
-      this.initializedContainers.add(container);
-    }
     const factory = await container.get(config.exposedModule);
     return factory();
   }
@@ -51,13 +35,39 @@ export class RemoteModuleLoaderService {
     const existing = this.loadedContainers.get(url);
     if (existing) return existing;
 
-    const request = import(
+    // Cache the whole handshake. Sibling widgets can request different exports
+    // from the same remote before the first call to init() has completed.
+    const request = this.prepareContainer(url).catch((error: unknown) => {
+      this.loadedContainers.delete(url);
+      throw error;
+    });
+    this.loadedContainers.set(url, request);
+    return request;
+  }
+
+  private async prepareContainer(url: string): Promise<WebpackContainer> {
+    const container = await this.importContainer(url);
+    const initializeSharing =
+      typeof __webpack_init_sharing__ === 'function'
+        ? __webpack_init_sharing__
+        : window.__webpack_init_sharing__;
+    if (initializeSharing) {
+      await initializeSharing('default');
+    }
+    const shareScope =
+      typeof __webpack_share_scopes__ !== 'undefined'
+        ? __webpack_share_scopes__.default
+        : window.__webpack_share_scopes__?.default;
+    await container.init(shareScope ?? {});
+    return container;
+  }
+
+  protected importContainer(url: string): Promise<WebpackContainer> {
+    return import(
       /* webpackIgnore: true */
       /* @vite-ignore */
       url
     ) as Promise<WebpackContainer>;
-    this.loadedContainers.set(url, request);
-    return request;
   }
 
   private resolveRemoteEntry(url: string): string {

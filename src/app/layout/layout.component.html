@@ -17,13 +17,12 @@
     />
 
     <div class="sidebar-footer">
-      <button type="button"><lucide-icon name="circle-help" [size]="17" /><span>Help center</span></button>
-      <button type="button"><lucide-icon name="settings-2" [size]="17" /><span>Settings</span></button>
-      <div class="user">
+      <a href="https://github.com/Shivagardas/shell-app"><lucide-icon name="blocks" [size]="17" />Source code</a>
+      <a href="portfolio/" class="user">
         <span class="avatar">SG</span>
-        <span><strong>Shiva Gardas</strong><small>Administrator</small></span>
-        <lucide-icon name="chevrons-up-down" [size]="15" />
-      </div>
+        <span><strong>Shiva Gardas</strong><small>Engineering portfolio</small></span>
+        <lucide-icon name="arrow-up-right" [size]="15" />
+      </a>
     </div>
   </aside>
 
@@ -36,18 +35,31 @@
       <button type="button" class="mobile-menu" title="Open menu" (click)="sidebarOpen.set(true)">
         <lucide-icon name="menu" [size]="20" />
       </button>
-      <div class="search">
+      <button type="button" class="search" aria-haspopup="dialog" aria-keyshortcuts="Control+k Meta+k" (click)="openSearch()">
         <lucide-icon name="search" [size]="17" />
-        <input type="search" aria-label="Search workspace" placeholder="Search workspace" />
-        <kbd>⌘ K</kbd>
-      </div>
-      <span class="topbar-spacer"></span>
-      <button type="button" title="Notifications" class="icon-button">
-        <lucide-icon name="bell" [size]="19" /><span class="notification-dot"></span>
+        <span>Search workspace</span>
+        <kbd aria-hidden="true">Ctrl / ⌘ K</kbd>
       </button>
-      <button type="button" title="Application switcher" class="icon-button">
-        <lucide-icon name="grid-2x2" [size]="18" />
-      </button>
+      <a class="portfolio" href="portfolio/">Portfolio <lucide-icon name="arrow-up-right" [size]="15" /></a>
+      <dialog #searchDialog aria-label="Workspace pages">
+        <div class="finder">
+          <lucide-icon name="search" [size]="17" />
+          <input #field autofocus type="search" aria-label="Find a page" placeholder="Find a page"
+            [value]="query()" (input)="query.set(field.value)" (keydown.enter)="openDestination(destinations[0])" />
+          <button type="button" aria-label="Close search" (click)="searchDialog.close()">
+            <lucide-icon name="x" [size]="17" />
+          </button>
+        </div>
+        <div class="results">
+          @for (item of destinations; track item.path) {
+            <button type="button" (click)="openDestination(item)">
+              <lucide-icon [name]="item.icon" [size]="16" />{{ item.label }}
+            </button>
+          } @empty {
+            <p role="status">No matching pages. Try “admin” or “gallery”.</p>
+          }
+        </div>
+      </dialog>
     </header>
 
     <main>
@@ -55,9 +67,8 @@
         <div class="page-heading">
           <div><span>{{ model.page.eyebrow }}</span><h1>{{ model.page.title }}</h1></div>
           <div class="page-actions">
-            <button type="button" class="secondary"><lucide-icon name="refresh-cw" [size]="15" />Refresh</button>
             @if (model.page.path !== '/menu/admin') {
-              <button type="button" class="primary" (click)="addApplication()"><lucide-icon name="plus" [size]="16" />Add application</button>
+              <button type="button" class="primary" aria-label="Add application" (click)="addApplication()"><lucide-icon name="plus" [size]="16" />Add application</button>
             }
           </div>
         </div>

@@ -1,8 +1,26 @@
-# Nexus application shell
+# Nexus · Angular micro-frontend shell
 
-Configuration-driven Angular shell for hosting native widgets, Webpack Module
-Federation applications, React-style mount remotes, framework-neutral Web
-Components, sandboxed iframes, and Power BI reports.
+**[Shiva Gardas · Engineering portfolio](https://shivagardas.github.io/shell-app/portfolio/)** &nbsp; / &nbsp; [Run Nexus](https://shivagardas.github.io/shell-app/) &nbsp; / &nbsp; [Test and deployment history](https://github.com/Shivagardas/shell-app/actions/workflows/deploy-pages.yml)
+
+I built Nexus to explore a platform question. How can teams add features to a shared application without changing the host for every new page? This personal project uses Angular 19, TypeScript and Webpack Module Federation. All examples use sample data.
+
+## Take a two-minute tour
+
+1. Open the [runtime gallery](https://shivagardas.github.io/shell-app/menu/component-lab/runtime-gallery). Compare a federated Angular table, a browser mount function and a custom element on the same page.
+2. Press **Ctrl+K** or **⌘K**, type **admin** and press **Enter**. Preview a component in the registry, then publish it to a page. Reload to reset your changes.
+3. Follow the table from its [configuration](src/app/config/widgets.config.ts) through the [remote loader](src/app/core/services/remote-module-loader.service.ts) to the [Angular rendering boundary](src/app/widgets/mfe/mfe-widget.component.ts).
+
+The [loader tests](src/app/core/services/remote-module-loader.service.spec.ts) cover concurrent requests, retries and separate remote entry points. The [Playwright suite](e2e/) exercises the complete shell and the portfolio.
+
+## Design decisions
+
+| Decision | Trade-off |
+| --- | --- |
+| Resolve widgets from typed records at runtime | New records can reuse a renderer. A new integration contract still needs a renderer and tests. |
+| Share a single initialization promise per remote entry | Concurrent widgets avoid duplicate setup. A rejected handshake is removed from the cache so the next request can retry. |
+| Keep the registry in memory | Reviewers can experiment without an account. Changes disappear on reload. |
+
+The published demo packages the host and remote together. Its mount example uses a framework-neutral JavaScript function, and the Power BI example is a placeholder. A production deployment needs a trusted registry, authorization, audit logging and a backend for embed credentials.
 
 ## Why this architecture
 
@@ -12,7 +30,7 @@ team deploys an Angular micro-frontend independently and exposes a module or
 component. The shell discovers it from API configuration and renders it without
 adding a feature-specific import or route.
 
-The same shell can therefore compose:
+The shell supports these integration patterns.
 
 - Angular components and NgModules exposed through Webpack Module Federation
 - React, Vue, Lit, Angular, or JavaScript applications packaged as Web Components
@@ -25,7 +43,7 @@ The same shell can therefore compose:
 After the shell and configuration contract are established, onboarding another
 compatible MFE is primarily a registration task rather than a shell release.
 
-The platform deliberately separates two responsibilities:
+The design separates two responsibilities.
 
 - A reusable UI SDK supplies tables, forms, filters, pagination, charts, billing
   summaries, content catalogs, and shared design tokens to feature teams.
@@ -54,7 +72,7 @@ The included remote also runs as a standalone
 [component catalog](https://shivagardas.github.io/shell-app/mfe/).
 
 The **Component lab** section demonstrates reusable modules across common
-enterprise domains:
+enterprise domains.
 
 | Route | Industry pattern | Delivery |
 | --- | --- | --- |
@@ -88,7 +106,7 @@ audit APIs.
 
 ## Application lifecycle
 
-The admin workspace is a demonstration control plane:
+The admin workspace models the following lifecycle.
 
 ```text
 Register contract -> Validate remote -> Preview -> Publish -> Disable/enable -> Edit/archive
@@ -106,8 +124,7 @@ npm install
 npm start
 ```
 
-Open `http://localhost:4200`. This starts both the shell and the included
-Webpack remote:
+Open `http://localhost:4200` for the shell or `http://localhost:4200/portfolio/index.html` for the portfolio. The start script serves both applications.
 
 ```text
 shell-app       http://localhost:4200
@@ -115,9 +132,11 @@ enterprise-mfe  http://localhost:4201
 ```
 
 All menu, layout, widget, iframe, and Power BI placeholder data is included in
-the repository; no backend is required for the demo.
+the repository. The demo runs without a backend.
 
-Useful commands:
+Before the first browser test, run `npx playwright install chromium`. The unit tests also require Chrome.
+
+### Useful commands
 
 | Command | Purpose |
 | --- | --- |
