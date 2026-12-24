@@ -95,7 +95,7 @@ button[aria-pressed=true]::after { margin-left: auto; content: ''; background: v
 article { padding: 28px clamp(22px, 3vw, 44px) 32px; }
 article:not([hidden]) { display: flex; flex-direction: column; min-height: 100%; }
 h4 { font: 13px/1.5 var(--mono); border-bottom: 1px solid #ffffff30; padding-bottom: 17px; overflow-wrap: anywhere; color: #bcdbcf; }
-h4::before { content: 'TS'; font-weight: bold; color: #ffa570; margin-right: 12px; }
+h4::before { content: 'TS '; font-weight: bold; color: #ffa570; margin-right: 12px; }
 pre { overflow: auto; padding: 24px 0; font: clamp(12px, 1.1vw, 15px)/1.6 var(--mono); }
 code { font: inherit; }
 code b { color: #ffb086; font-weight: 400; }

@@ -39,7 +39,7 @@
         <path d="M35 190h73m38 0h22M190 41v112" stroke-dasharray="2 4" stroke-width="4"/>
       </g>
       <g fill="#bdf7cf" stroke="none">
-        <circle cx="142" cy="81" r="3"/><circle cx="153" cy="75.5" r="3"/><circle cx="164" cy="70" r="3" fill="#ff925a"/>
+        <circle cx="142" cy="48" r="3"/><circle cx="153" cy="42.5" r="3"/><circle cx="164" cy="37" r="3" fill="#ff925a"/>
       </g>
     </g>
     <path d="M95 218v94m370-94v94m-185 4v86M187 263v96m186-96v96" stroke-dasharray="4 5"/>
@@ -90,7 +90,7 @@
     <text x="34" y="43">FEATURES</text>
     <text x="422" y="202">HOST SHELL</text>
     <text x="36" y="409">CONFIG</text>
-    <path d="M34 53h86l53 54M415 212h111v31l-56 27M36 387h88l46-46" stroke="#18483c" stroke-width="1.2"/>
+    <path fill="none" d="M34 53h86l53 54M415 212h111v31l-56 27M36 387h88l46-46" stroke="#18483c" stroke-width="1.2"/>
     <circle cx="173" cy="107" r="4"/><circle cx="470" cy="270" r="4"/><circle cx="170" cy="341" r="4"/>
   </g>
 </svg>
