@@ -1,0 +1,22 @@
+import { test,expect } from "@playwright/test";
+test("portfolio simulation: scenario, event list, filter, details, phone width",async({page})=>{
+ await page.goto("/");
+ await expect(page.getByText("Interactive browser simulation", {exact:false})).toBeVisible();
+ await page.getByRole("button",{name:"Normal order"}).click();
+ await expect(page.getByRole("status")).toHaveText("Simulation complete");
+ await expect(page.getByRole("button",{name:/order-.*ALLOW/})).toHaveCount(1);
+ await page.getByRole("button",{name:"Suspicious session"}).click();
+ await expect(page.getByRole("status")).toHaveText("Simulation complete");
+ await page.getByRole("button",{name:/order-.*REVIEW/}).click();
+ await expect(page.getByText("New device",{exact:true})).toBeVisible();
+ await page.getByRole("button",{name:"Chargeback lifecycle"}).click();
+ await expect(page.getByRole("status")).toHaveText("Simulation complete");
+ await page.getByRole("combobox").selectOption("DISPUTE");
+ await expect(page.getByRole("button",{name:/order-.*DISPUTE/})).toHaveCount(1);
+ await expect(page.getByRole("button",{name:/order-.*REVIEW/})).toHaveCount(0);
+ await page.getByRole("button",{name:/order-.*DISPUTE/}).click();
+ await expect(page.getByText("Chargeback opened for this order")).toBeVisible();
+ await page.setViewportSize({width:390,height:844});
+ await expect(page.getByRole("heading",{name:"Case queue"})).toBeVisible();
+ expect(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth)).toBeTruthy();
+});
